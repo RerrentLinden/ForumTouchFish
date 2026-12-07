@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NodeSeek / DeepFlood Word 摸鱼版
 // @namespace    https://codex.local/userscripts
-// @version      2.5.1
+// @version      2.6.0
 // @description  隐藏头像，并把 NodeSeek / DeepFlood 伪装成 Microsoft Word 文档界面。
 // @author       Codex
 // @match        https://nodeseek.com/*
@@ -9,7 +9,9 @@
 // @match        https://deepflood.com/*
 // @match        https://www.deepflood.com/*
 // @run-at       document-start
-// @grant        none
+// @grant        GM_xmlhttpRequest
+// @grant        unsafeWindow
+// @connect      *
 // @noframes
 // ==/UserScript==
 
@@ -285,12 +287,18 @@
       box-shadow: inset 0 0 0 1px rgb(255 255 255 / 38%);
     }
 
-    .codex-word-pill-share {
+    #codex-word-ui .codex-word-pill-share {
+      border: 0;
       color: #183a70;
       background: #c9dcfb;
+      cursor: default;
     }
 
-    .codex-word-pill-share:hover {
+    #codex-word-ui .codex-word-pill-share.is-share-ready {
+      cursor: pointer;
+    }
+
+    #codex-word-ui .codex-word-pill-share.is-share-ready:hover {
       background: #d8e6fc;
     }
 
@@ -756,9 +764,13 @@
       background: #2b2b2b;
     }
 
-    html.codex-word-dark .codex-word-pill-share {
+    html.codex-word-dark #codex-word-ui .codex-word-pill-share {
       color: #0f2a55;
       background: #a8c7f7;
+    }
+
+    html.codex-word-dark #codex-word-ui .codex-word-pill-share.is-share-ready:hover {
+      background: #bbd4fa;
     }
 
     html.codex-word-dark .codex-word-autosave.is-on .codex-word-switch {
@@ -822,9 +834,264 @@
 
     @media print {
       #codex-word-ui,
-      #codex-word-status {
+      #codex-word-status,
+      #codex-word-share-modal {
         display: none !important;
       }
+    }
+
+    html.codex-word-share-open {
+      overflow: hidden !important;
+    }
+
+    #codex-word-share-modal {
+      position: fixed;
+      z-index: 2147483647;
+      top: var(--word-ui-height);
+      right: 0;
+      bottom: var(--word-status-height);
+      left: 0;
+      display: flex;
+      flex-direction: column;
+      background: rgb(15 23 42 / 58%);
+      backdrop-filter: blur(4px);
+      color: #242424;
+      font: 13px/1.4 var(--word-chrome-font);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #codex-word-share-modal *,
+    #codex-word-share-modal *::before,
+    #codex-word-share-modal *::after {
+      box-sizing: border-box;
+    }
+
+    .codex-share-bar {
+      display: flex;
+      flex: none;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      padding: 10px 16px;
+      background: #ffffff;
+      border-bottom: 1px solid #d6d6d6;
+      box-shadow: 0 1px 4px rgb(0 0 0 / 8%);
+    }
+
+    .codex-share-controls,
+    .codex-share-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .codex-share-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px;
+      border: 1px solid #d4d4d4;
+      border-radius: 7px;
+      background: #f5f5f5;
+    }
+
+    .codex-share-group-label {
+      padding: 0 5px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #616161;
+    }
+
+    .codex-share-opt {
+      margin: 0;
+      padding: 4px 9px;
+      border: 0;
+      border-radius: 5px;
+      background: transparent;
+      color: #424242;
+      font: 12px/1.2 var(--word-chrome-font);
+      cursor: pointer;
+    }
+
+    .codex-share-opt:hover {
+      background: #e8e8e8;
+    }
+
+    .codex-share-opt.is-on {
+      background: #185abd;
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .codex-share-status {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #eef4fd;
+      color: #185abd;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .codex-share-status.is-error {
+      background: #fdecec;
+      color: #b91c1c;
+    }
+
+    .codex-share-btn {
+      margin: 0;
+      padding: 6px 13px;
+      border: 1px solid #c6c6c6;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #242424;
+      font: 600 12.5px/1.2 var(--word-chrome-font);
+      cursor: pointer;
+    }
+
+    .codex-share-btn:hover:not(:disabled) {
+      background: #f2f2f2;
+    }
+
+    .codex-share-btn.is-primary {
+      border-color: #185abd;
+      background: #185abd;
+      color: #ffffff;
+    }
+
+    .codex-share-btn.is-primary:hover:not(:disabled) {
+      background: #144ca1;
+    }
+
+    .codex-share-btn:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+
+    .codex-share-close {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      margin: 0;
+      padding: 0;
+      border: 1px solid #d4d4d4;
+      border-radius: 6px;
+      background: transparent;
+      color: #424242;
+      font: 18px/1 var(--word-chrome-font);
+      cursor: pointer;
+    }
+
+    .codex-share-close:hover {
+      background: #f0f0f0;
+    }
+
+    .codex-share-stage {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: auto;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .codex-share-frame {
+      flex: none;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 12px 38px rgb(0 0 0 / 34%);
+    }
+
+    .codex-share-msg {
+      width: min(560px, 100%);
+      margin: 40px auto;
+      padding: 22px 24px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid #d4d4d4;
+      color: #242424;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    html.codex-word-dark #codex-word-share-modal {
+      color: #e4e4e4;
+    }
+
+    html.codex-word-dark .codex-share-bar {
+      background: #252526;
+      border-bottom-color: #3a3a3a;
+    }
+
+    html.codex-word-dark .codex-share-group {
+      background: #1f1f1f;
+      border-color: #454545;
+    }
+
+    html.codex-word-dark .codex-share-group-label {
+      color: #b4b4b4;
+    }
+
+    html.codex-word-dark .codex-share-opt {
+      color: #dcdcdc;
+    }
+
+    html.codex-word-dark .codex-share-opt:hover {
+      background: #333333;
+    }
+
+    html.codex-word-dark .codex-share-opt.is-on {
+      background: #5b9cf0;
+      color: #0f172a;
+    }
+
+    html.codex-word-dark .codex-share-status {
+      background: rgb(91 156 240 / 16%);
+      color: #93c5fd;
+    }
+
+    html.codex-word-dark .codex-share-status.is-error {
+      background: rgb(239 68 68 / 18%);
+      color: #fca5a5;
+    }
+
+    html.codex-word-dark .codex-share-btn {
+      background: #333333;
+      border-color: #555555;
+      color: #f3f3f3;
+    }
+
+    html.codex-word-dark .codex-share-btn:hover:not(:disabled) {
+      background: #3f3f46;
+    }
+
+    html.codex-word-dark .codex-share-btn.is-primary {
+      background: #5b9cf0;
+      border-color: #5b9cf0;
+      color: #0f172a;
+    }
+
+    html.codex-word-dark .codex-share-btn.is-primary:hover:not(:disabled) {
+      background: #7ab0f5;
+    }
+
+    html.codex-word-dark .codex-share-close {
+      border-color: #555555;
+      color: #e4e4e4;
+    }
+
+    html.codex-word-dark .codex-share-close:hover {
+      background: #3a3a3a;
+    }
+
+    html.codex-word-dark .codex-share-msg {
+      background: #252526;
+      border-color: #454545;
+      color: #f3f3f3;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1051,7 +1318,7 @@
     return box.left < left.getBoundingClientRect().right + 12 || box.right > right.getBoundingClientRect().left - 12;
   };
 
-  const createWordChrome = ({ home = "/", insert = home, onToggle } = {}) => {
+  const createWordChrome = ({ home = "/", insert = home, onToggle, onShare } = {}) => {
     const I = WORD_ICONS;
     const tabs = ["绘图", "设计", "布局", "引用", "邮件", "审阅", "视图"]
       .map((name, index, all) => `<span class="codex-word-tab" data-fit="${all.length - index}">${name}</span>`)
@@ -1074,11 +1341,11 @@
               <span class="codex-word-tb-btn codex-word-overflow" title="更多命令">${I.chevrons}</span>
             </div>
             <button class="codex-word-doc-title" type="button" title="收起或展开功能区" data-fit="5">工作记录</button>
-            <div class="codex-word-title-right" aria-hidden="true">
-              <span class="codex-word-tb-btn" title="批注" data-fit="34">${I.comment}</span>
-              <span class="codex-word-pill codex-word-pill-edit" title="编辑" data-fit="30" data-fit-mode="icon" data-fit-hide="36">${I.pencil}<span class="codex-word-label">编辑</span><span class="codex-word-caret">${I.caret}</span></span>
-              <span class="codex-word-pill codex-word-pill-share" title="共享" data-fit="32" data-fit-mode="icon">${I.share}<span class="codex-word-label">共享</span><span class="codex-word-caret">${I.caret}</span></span>
-              <span class="codex-word-round" title="搜索 (Cmd + Ctrl + U)">${I.search}</span>
+            <div class="codex-word-title-right">
+              <span class="codex-word-tb-btn" title="批注" data-fit="34" aria-hidden="true">${I.comment}</span>
+              <span class="codex-word-pill codex-word-pill-edit" title="编辑" data-fit="30" data-fit-mode="icon" data-fit-hide="36" aria-hidden="true">${I.pencil}<span class="codex-word-label">编辑</span><span class="codex-word-caret">${I.caret}</span></span>
+              <button class="codex-word-pill codex-word-pill-share" type="button" title="共享" aria-disabled="true" data-fit="32" data-fit-mode="icon">${I.share}<span class="codex-word-label">共享</span><span class="codex-word-caret">${I.caret}</span></button>
+              <span class="codex-word-round" title="搜索 (Cmd + Ctrl + U)" aria-hidden="true">${I.search}</span>
             </div>
           </div>
           <nav class="codex-word-tabs" aria-label="功能区选项卡">
@@ -1229,13 +1496,2229 @@
       } catch {}
     });
 
-    return { actions, wordCount };
+    const shareButton = ui.querySelector(".codex-word-pill-share");
+    const setShareReady = (ready) => {
+      if (!shareButton) return;
+      const enabled = Boolean(ready && onShare);
+      shareButton.classList.toggle("is-share-ready", enabled);
+      shareButton.title = enabled ? "生成主贴分享图" : "共享";
+      shareButton.setAttribute("aria-label", shareButton.title);
+      shareButton.setAttribute("aria-disabled", enabled ? "false" : "true");
+    };
+    setShareReady(false);
+    shareButton?.addEventListener("click", () => {
+      if (!shareButton.classList.contains("is-share-ready")) return;
+      onShare?.();
+    });
+
+    return { actions, wordCount, setShareReady };
+  };
+
+  /* ===== Word 主贴分享图 ===== */
+  const WORD_SHARE_CARD_CSS = `
+    .ws-card {
+      --ws-blue: #185abd;
+      --ws-ui-bg: #f5f5f5;
+      --ws-card-bg: #ffffff;
+      --ws-card-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.1);
+      --ws-divider: #e1e1e1;
+      --ws-btn-ink: #424242;
+      --ws-btn-on: #e6e6e6;
+      --ws-combo-bg: #ffffff;
+      --ws-combo-border: #c6c6c6;
+      --ws-workspace: #f5f5f5;
+      --ws-paper: #ffffff;
+      --ws-paper-border: #d0d0d0;
+      --ws-paper-shadow: 0 1px 5px rgba(0, 0, 0, 0.18);
+      --ws-ink: #242424;
+      --ws-muted: #616161;
+      --ws-line: #d7d7d7;
+      --ws-status-bg: #f7f7f7;
+      --ws-status-border: #d6d6d6;
+      --ws-status-active: #c4c4c4;
+      --ws-status-active-ink: #2b2b2b;
+      --ws-pill-share-bg: #c9dcfb;
+      --ws-pill-share-ink: #183a70;
+      --ws-accent: #185abd;
+      --ws-accent-soft: #eef4fd;
+      --ws-code-bg: #f6f8fa;
+      --ws-code-border: #e2e6ec;
+      --ws-quote-bg: #f8fafc;
+      --ws-spoiler-bg: #f4f8ff;
+      --ws-spoiler-border: #7aa7eb;
+      --ws-mask-bg: #1e2229;
+      --ws-details-bg: #fafafa;
+      --ws-details-head-bg: #f3f6fb;
+      --ws-hljs-kw: #cf222e;
+      --ws-hljs-str: #0a3069;
+      --ws-hljs-num: #0550ae;
+      --ws-hljs-com: #6e7781;
+      --ws-hljs-fn: #8250df;
+      --ws-hljs-attr: #116329;
+      --ws-chrome-font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Segoe UI", "Microsoft YaHei", sans-serif;
+      --ws-doc-font: Aptos, Calibri, -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", "Microsoft YaHei", sans-serif;
+      --ws-mono-font: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      box-sizing: border-box;
+      width: 860px;
+      margin: 0;
+      padding: 0;
+      background: var(--ws-workspace);
+      color: var(--ws-ink);
+      font-family: var(--ws-chrome-font);
+      font-size: 13px;
+      line-height: 1.4;
+      text-align: left;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    .ws-card *,
+    .ws-card *::before,
+    .ws-card *::after {
+      box-sizing: border-box;
+    }
+    .ws-card[data-theme="dark"] {
+      --ws-blue: #2b2b2b;
+      --ws-ui-bg: #1f1f1f;
+      --ws-card-bg: #2c2c2c;
+      --ws-card-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.09), 0 1px 3px rgba(0, 0, 0, 0.45);
+      --ws-divider: #454545;
+      --ws-btn-ink: #dcdcdc;
+      --ws-btn-on: #474747;
+      --ws-combo-bg: #1f1f1f;
+      --ws-combo-border: #555555;
+      --ws-workspace: #1f1f1f;
+      --ws-paper: #252526;
+      --ws-paper-border: #454545;
+      --ws-paper-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+      --ws-ink: #f3f3f3;
+      --ws-muted: #b4b4b4;
+      --ws-line: #454545;
+      --ws-status-bg: #1f1f1f;
+      --ws-status-border: #353535;
+      --ws-status-active: #4a4a4a;
+      --ws-status-active-ink: #ffffff;
+      --ws-pill-share-bg: #a8c7f7;
+      --ws-pill-share-ink: #0f2a55;
+      --ws-accent: #5b9cf0;
+      --ws-accent-soft: rgba(91, 156, 240, 0.14);
+      --ws-code-bg: #1b1d21;
+      --ws-code-border: #3a3f47;
+      --ws-quote-bg: #2c2f34;
+      --ws-spoiler-bg: rgba(91, 156, 240, 0.12);
+      --ws-spoiler-border: #5b9cf0;
+      --ws-mask-bg: #111317;
+      --ws-details-bg: #2c2d30;
+      --ws-details-head-bg: #31343b;
+      --ws-hljs-kw: #ff7b72;
+      --ws-hljs-str: #a5d6ff;
+      --ws-hljs-num: #79c0ff;
+      --ws-hljs-com: #8b949e;
+      --ws-hljs-fn: #d2a8ff;
+      --ws-hljs-attr: #7ee787;
+    }
+    .ws-chrome-top {
+      background: var(--ws-ui-bg);
+      color: var(--ws-ink);
+    }
+    .ws-chrome-top svg,
+    .ws-status svg {
+      display: block;
+      flex: none;
+      width: 18px;
+      height: 18px;
+      overflow: visible;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .ws-chrome-top svg text,
+    .ws-status svg text {
+      font-family: var(--ws-chrome-font);
+      fill: currentColor;
+      stroke: none;
+    }
+    .ws-chrome-top svg .is-accent {
+      fill: #2f7bd6;
+    }
+    .ws-chrome-top svg .is-card {
+      fill: #ffffff;
+    }
+    .ws-card[data-theme="dark"] .ws-chrome-top svg .is-card {
+      fill: #2c2c2c;
+    }
+    .ws-titlebar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 38px;
+      padding: 0 10px 0 14px;
+      background: var(--ws-blue);
+      color: #ffffff;
+      font-size: 13px;
+    }
+    .ws-title-left,
+    .ws-title-right {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      flex: none;
+    }
+    .ws-traffic {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-right: 10px;
+    }
+    .ws-traffic i {
+      display: block;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.22);
+    }
+    .ws-traffic-r { background: #ff5f57; }
+    .ws-traffic-y { background: #febc2e; }
+    .ws-traffic-g { background: #28c840; }
+    .ws-autosave {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 26px;
+      padding: 0 5px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .ws-switch {
+      display: inline-flex;
+      align-items: center;
+      width: 28px;
+      height: 16px;
+      padding: 2px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.9);
+    }
+    .ws-switch-dot {
+      display: block;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.22);
+    }
+    .ws-autosave.is-on .ws-switch {
+      background: #ffffff;
+    }
+    .ws-autosave.is-on .ws-switch-dot {
+      background: #185abd;
+      box-shadow: none;
+      transform: translateX(12px);
+    }
+    .ws-card[data-theme="dark"] .ws-autosave.is-on .ws-switch {
+      background: #5b9cf0;
+    }
+    .ws-card[data-theme="dark"] .ws-autosave.is-on .ws-switch-dot {
+      background: #ffffff;
+    }
+    .ws-tb-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+    }
+    .ws-doc-title {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      max-width: 370px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding: 3px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+    }
+    .ws-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 26px;
+      padding: 0 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .ws-pill svg,
+    .ws-round svg {
+      width: 15px;
+      height: 15px;
+    }
+    .ws-caret svg {
+      width: 10px;
+      height: 10px;
+      stroke-width: 1.8;
+    }
+    .ws-pill-edit {
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.38);
+    }
+    .ws-pill-share {
+      background: var(--ws-pill-share-bg);
+      color: var(--ws-pill-share-ink);
+    }
+    .ws-round {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.38);
+    }
+    .ws-tabs {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      height: 30px;
+      padding: 0 10px;
+      font-size: 13px;
+    }
+    .ws-tab {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .ws-tab.is-active {
+      font-weight: 600;
+    }
+    .ws-tab.is-active::after {
+      content: "";
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 0;
+      height: 3px;
+      border-radius: 2px;
+      background: var(--ws-accent);
+    }
+    .ws-ribbon {
+      height: 80px;
+      padding: 1px 8px 4px;
+    }
+    .ws-ribbon-card {
+      display: flex;
+      align-items: stretch;
+      height: 100%;
+      padding: 0 4px;
+      border-radius: 10px;
+      background: var(--ws-card-bg);
+      box-shadow: var(--ws-card-shadow);
+      overflow: hidden;
+    }
+    .ws-group {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      padding: 0 7px;
+      flex: none;
+    }
+    .ws-group:not(.is-first)::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 10px;
+      bottom: 10px;
+      width: 1px;
+      background: var(--ws-divider);
+    }
+    .ws-stack {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+    }
+    .ws-line {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+    .ws-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 3px;
+      border-radius: 5px;
+      color: var(--ws-btn-ink);
+      font-size: 12.5px;
+    }
+    .ws-btn.is-on {
+      background: var(--ws-btn-on);
+    }
+    .ws-btn.is-disabled {
+      opacity: 0.4;
+    }
+    .ws-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+    .ws-mini-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .ws-mini-stack .ws-btn {
+      min-width: 22px;
+      height: 21px;
+    }
+    .ws-mini-stack svg {
+      width: 15px;
+      height: 15px;
+    }
+    .ws-combo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 24px;
+      padding: 0 6px;
+      border: 1px solid var(--ws-combo-border);
+      border-radius: 5px;
+      background: var(--ws-combo-bg);
+      color: var(--ws-ink);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .ws-big {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-width: 40px;
+      height: 64px;
+      padding: 4px;
+      border-radius: 6px;
+      color: var(--ws-btn-ink);
+      font-size: 12px;
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+    .ws-big svg {
+      width: 28px;
+      height: 28px;
+    }
+    .ws-sep {
+      width: 1px;
+      height: 16px;
+      margin: 0 3px;
+      background: var(--ws-divider);
+    }
+    .ws-card[data-frame="compact"] .ws-tabs,
+    .ws-card[data-frame="compact"] .ws-ribbon {
+      display: none;
+    }
+    .ws-workspace {
+      padding: 24px 32px;
+      background: var(--ws-workspace);
+    }
+    .ws-paper {
+      padding: 30px 38px 26px;
+      background: var(--ws-paper);
+      color: var(--ws-ink);
+      border: 1px solid var(--ws-paper-border);
+      box-shadow: var(--ws-paper-shadow);
+      font-family: var(--ws-doc-font);
+      font-size: 14.5px;
+      line-height: 1.72;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+    .ws-header {
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--ws-line);
+    }
+    .ws-title {
+      margin: 0 0 10px;
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.38;
+      color: var(--ws-ink);
+    }
+    .ws-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+      font-size: 12.5px;
+      color: var(--ws-muted);
+    }
+    .ws-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--ws-accent-soft);
+      color: var(--ws-accent);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .ws-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 7px;
+      border-radius: 5px;
+      border: 1px solid var(--ws-line);
+      font-size: 12px;
+      color: var(--ws-muted);
+    }
+    .ws-body {
+      color: var(--ws-ink);
+      font-size: 14.5px;
+      line-height: 1.72;
+    }
+    .ws-body > :first-child { margin-top: 0; }
+    .ws-body > :last-child { margin-bottom: 0; }
+    .ws-body h1, .ws-body h2, .ws-body h3, .ws-body h4, .ws-body h5, .ws-body h6 {
+      margin: 18px 0 10px;
+      color: var(--ws-ink);
+      font-weight: 700;
+      line-height: 1.38;
+    }
+    .ws-body h1 { font-size: 19px; padding-bottom: 4px; border-bottom: 1px solid var(--ws-line); }
+    .ws-body h2 { font-size: 17px; padding-bottom: 3px; border-bottom: 1px solid var(--ws-line); }
+    .ws-body h3 { font-size: 15.5px; }
+    .ws-body h4, .ws-body h5, .ws-body h6 { font-size: 14.5px; }
+    .ws-body p {
+      margin: 0 0 12px;
+    }
+    .ws-body ul, .ws-body ol {
+      margin: 0 0 12px;
+      padding-left: 24px;
+    }
+    .ws-body li {
+      margin: 4px 0;
+    }
+    .ws-body a {
+      color: var(--ws-accent);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      word-break: break-all;
+    }
+    .ws-body strong, .ws-body b { font-weight: 700; }
+    .ws-body mark {
+      padding: 0 4px;
+      border-radius: 3px;
+      background: rgba(250, 204, 21, 0.35);
+      color: inherit;
+    }
+    .ws-body kbd {
+      display: inline-block;
+      padding: 1px 5px;
+      border: 1px solid var(--ws-line);
+      border-radius: 4px;
+      background: var(--ws-code-bg);
+      font-family: var(--ws-mono-font);
+      font-size: 12px;
+    }
+    .ws-body hr {
+      border: 0;
+      height: 1px;
+      margin: 16px 0;
+      background: var(--ws-line);
+    }
+    .ws-body blockquote,
+    .ws-body aside.quote {
+      margin: 12px 0;
+      padding: 10px 14px;
+      border-left: 3.5px solid var(--ws-accent);
+      background: var(--ws-quote-bg);
+      border-radius: 0 6px 6px 0;
+      color: var(--ws-ink);
+    }
+    .ws-body aside.quote .title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ws-muted);
+    }
+    .ws-body aside.quote blockquote {
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+    }
+    .ws-body code {
+      padding: 1px 5px;
+      border: 1px solid var(--ws-code-border);
+      border-radius: 4px;
+      background: var(--ws-code-bg);
+      font-family: var(--ws-mono-font);
+      font-size: 0.88em;
+      word-break: break-word;
+    }
+    .ws-body pre {
+      margin: 12px 0;
+      padding: 11px 13px;
+      border: 1px solid var(--ws-code-border);
+      border-radius: 6px;
+      background: var(--ws-code-bg);
+      overflow: visible;
+    }
+    .ws-body pre[data-lang]::before {
+      content: attr(data-lang);
+      display: block;
+      margin-bottom: 6px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--ws-code-border);
+      font-family: var(--ws-mono-font);
+      font-size: 12px;
+      color: var(--ws-muted);
+      text-transform: uppercase;
+    }
+    .ws-body pre code {
+      display: block;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--ws-ink);
+    }
+    .ws-body .hljs-keyword, .ws-body .token.keyword { color: var(--ws-hljs-kw); font-weight: 600; }
+    .ws-body .hljs-string, .ws-body .token.string { color: var(--ws-hljs-str); }
+    .ws-body .hljs-number, .ws-body .hljs-literal, .ws-body .token.number { color: var(--ws-hljs-num); }
+    .ws-body .hljs-comment, .ws-body .token.comment { color: var(--ws-hljs-com); font-style: italic; }
+    .ws-body .hljs-title, .ws-body .hljs-function, .ws-body .token.function { color: var(--ws-hljs-fn); }
+    .ws-body .hljs-attr, .ws-body .hljs-built_in, .ws-body .token.attr-name { color: var(--ws-hljs-attr); }
+    .ws-body .md-table {
+      margin: 12px 0;
+      overflow: visible;
+    }
+    .ws-body table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 13px;
+      table-layout: auto;
+    }
+    .ws-body th, .ws-body td {
+      padding: 7px 10px;
+      border: 1px solid var(--ws-line);
+      text-align: left;
+      vertical-align: top;
+      word-break: break-word;
+    }
+    .ws-body th {
+      background: var(--ws-quote-bg);
+      font-weight: 600;
+    }
+    .ws-body .lightbox-wrapper {
+      display: block;
+      margin: 10px 0;
+    }
+    .ws-body .lightbox-wrapper a.lightbox {
+      display: inline-block;
+      max-width: 100%;
+      text-decoration: none;
+    }
+    .ws-body img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      margin: 10px 0;
+      border-radius: 6px;
+      border: 1px solid var(--ws-line);
+    }
+    .ws-body td img,
+    .ws-body th img {
+      margin: 4px 0;
+    }
+    .ws-body img[data-codex-emoji="1"] {
+      display: inline-block;
+      width: 1.25em;
+      height: 1.25em;
+      max-width: none;
+      margin: 0 0.1em;
+      border: 0;
+      border-radius: 0;
+      vertical-align: -0.22em;
+    }
+    .ws-body .d-image-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 8px;
+      margin: 10px 0;
+    }
+    .ws-body .d-image-grid img {
+      width: 100%;
+      margin: 0;
+    }
+    .ws-body svg.d-icon,
+    .ws-body svg.svg-icon {
+      display: inline-block;
+      flex: none;
+      width: 1em;
+      height: 1em;
+      vertical-align: -0.14em;
+      fill: currentColor;
+    }
+    .ws-body svg {
+      max-width: 100%;
+    }
+    .ws-body aside.onebox {
+      display: flow-root;
+      margin: 12px 0;
+      padding: 11px 14px;
+      border: 1px solid var(--ws-line);
+      border-radius: 8px;
+      background: var(--ws-quote-bg);
+    }
+    .ws-body aside.onebox .onebox-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+      font-size: 12px;
+      color: var(--ws-muted);
+    }
+    .ws-body aside.onebox .site-icon {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      border: 0;
+      border-radius: 3px;
+    }
+    .ws-body aside.onebox .onebox-body .thumbnail {
+      float: right;
+      max-width: 88px;
+      max-height: 88px;
+      margin: 0 0 6px 12px;
+    }
+    .ws-body aside.onebox h3,
+    .ws-body aside.onebox h4 {
+      margin: 0 0 4px;
+      font-size: 14.5px;
+    }
+    .ws-body aside.onebox p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ws-muted);
+    }
+    .ws-body .poll {
+      margin: 12px 0;
+      padding: 12px 14px;
+      border: 1px solid var(--ws-line);
+      border-radius: 8px;
+      background: var(--ws-quote-bg);
+    }
+    .ws-body .poll-buttons {
+      display: none;
+    }
+    .ws-body .chcklst-box {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      margin-right: 5px;
+      border: 1.5px solid var(--ws-muted);
+      border-radius: 3px;
+      font-size: 11px;
+      line-height: 11px;
+      text-align: center;
+      vertical-align: middle;
+    }
+    .ws-body .chcklst-box.checked {
+      background: var(--ws-accent);
+      border-color: var(--ws-accent);
+      color: #ffffff;
+    }
+    .ws-body .chcklst-box.checked::before {
+      content: "✓";
+    }
+    .ws-body input[type="checkbox"] {
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    .ws-img-fallback,
+    .ws-embed-placeholder {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 10px 0;
+      padding: 9px 12px;
+      border: 1px dashed var(--ws-line);
+      border-radius: 6px;
+      background: var(--ws-quote-bg);
+      color: var(--ws-muted);
+      font-size: 12.5px;
+    }
+    /* 打码 / 剧透双态 */
+    .ws-card[data-spoiler="reveal"] [data-codex-spoiler] {
+      border: 1px dashed var(--ws-spoiler-border);
+      border-radius: 5px;
+      background: var(--ws-spoiler-bg);
+      color: var(--ws-ink);
+      filter: none;
+      text-shadow: none;
+    }
+    .ws-card[data-spoiler="reveal"] [data-codex-spoiler="inline"] {
+      display: inline;
+      padding: 1px 6px;
+    }
+    .ws-card[data-spoiler="reveal"] [data-codex-spoiler="inline"]::before {
+      content: "打码 ";
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ws-accent);
+    }
+    .ws-card[data-spoiler="reveal"] [data-codex-spoiler="block"] {
+      display: block;
+      margin: 10px 0;
+      padding: 10px 14px;
+    }
+    .ws-card[data-spoiler="reveal"] [data-codex-spoiler="block"]::before {
+      content: "原为打码内容";
+      display: inline-block;
+      margin-bottom: 6px;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: var(--ws-accent-soft);
+      color: var(--ws-accent);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .ws-card[data-spoiler="reveal"] [data-codex-spoiler] img {
+      border: 1px dashed var(--ws-spoiler-border);
+    }
+    .ws-card[data-spoiler="mask"][data-spoiler-style="blur"] [data-codex-spoiler] {
+      filter: blur(5px);
+    }
+    .ws-card[data-spoiler="mask"][data-spoiler-style="blur"] [data-codex-spoiler="block"] {
+      display: block;
+      margin: 10px 0;
+      padding: 8px 12px;
+      background: var(--ws-quote-bg);
+      border-radius: 6px;
+    }
+    .ws-card[data-spoiler="mask"][data-spoiler-style="bar"] [data-codex-spoiler] {
+      background: var(--ws-mask-bg);
+      color: transparent;
+      border-radius: 4px;
+      padding: 1px 5px;
+    }
+    .ws-card[data-spoiler="mask"][data-spoiler-style="bar"] [data-codex-spoiler="block"] {
+      display: block;
+      margin: 10px 0;
+      padding: 10px 12px;
+    }
+    .ws-card[data-spoiler="mask"][data-spoiler-style="bar"] [data-codex-spoiler] * {
+      color: transparent;
+      background: transparent;
+      border-color: transparent;
+      text-shadow: none;
+    }
+    .ws-card[data-spoiler="mask"][data-spoiler-style="bar"] [data-codex-spoiler] img {
+      filter: blur(8px) brightness(0.35);
+    }
+    /* 折叠次级项（支持多级嵌套） */
+    .ws-details {
+      margin: 10px 0;
+      border: 1px solid var(--ws-line);
+      border-left: 3px solid var(--ws-accent);
+      border-radius: 6px;
+      background: var(--ws-details-bg);
+      overflow: hidden;
+    }
+    .ws-details .ws-details {
+      margin: 8px 0 0;
+    }
+    .ws-details-summary {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      padding: 8px 12px;
+      background: var(--ws-details-head-bg);
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+    .ws-details-caret {
+      flex: none;
+      font-family: var(--ws-chrome-font);
+    }
+    .ws-details-caret::before {
+      content: "▾";
+    }
+    .ws-card[data-details="collapse"] .ws-details[data-orig-open="0"] > .ws-details-summary .ws-details-caret::before {
+      content: "▸";
+    }
+    .ws-details-title {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .ws-details-tag {
+      display: none;
+      flex: none;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: var(--ws-accent-soft);
+      color: var(--ws-accent);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .ws-card[data-details="expand"] .ws-details[data-orig-open="0"] > .ws-details-summary .ws-details-tag {
+      display: inline-block;
+    }
+    .ws-details-body {
+      padding: 10px 12px;
+      border-top: 1px solid var(--ws-line);
+    }
+    .ws-details-body > :first-child { margin-top: 0; }
+    .ws-details-body > :last-child { margin-bottom: 0; }
+    .ws-card[data-details="collapse"] .ws-details[data-orig-open="0"] > .ws-details-body {
+      display: none;
+    }
+    /* V2EX 附言与来源页脚 */
+    .ws-supplements {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--ws-line);
+    }
+    .ws-card[data-supplements="hide"] .ws-supplements {
+      display: none;
+    }
+    .ws-subtle {
+      margin-bottom: 10px;
+      padding: 10px 14px;
+      border: 1px solid var(--ws-line);
+      border-radius: 6px;
+      background: var(--ws-quote-bg);
+    }
+    .ws-subtle:last-child {
+      margin-bottom: 0;
+    }
+    .ws-subtle-head {
+      margin-bottom: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ws-muted);
+    }
+    .ws-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 12px;
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid var(--ws-line);
+      font-size: 12px;
+      color: var(--ws-muted);
+    }
+    .ws-card[data-footer="hide"] .ws-footer {
+      display: none;
+    }
+    .ws-status {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 30px;
+      padding: 0 12px;
+      background: var(--ws-status-bg);
+      border-top: 1px solid var(--ws-status-border);
+      color: var(--ws-muted);
+      font-size: 12px;
+    }
+    .ws-status-side {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+    }
+    .ws-status-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .ws-status svg {
+      width: 15px;
+      height: 15px;
+    }
+    .ws-status-views {
+      display: flex;
+      gap: 3px;
+    }
+    .ws-view-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 20px;
+      border-radius: 4px;
+    }
+    .ws-view-btn.is-active {
+      background: var(--ws-status-active);
+      color: var(--ws-status-active-ink);
+    }
+    .ws-slider {
+      position: relative;
+      display: inline-block;
+      width: 60px;
+      height: 3px;
+      border-radius: 2px;
+      background: #9f9f9f;
+    }
+    .ws-slider::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 16px;
+      height: 11px;
+      border-radius: 6px;
+      background: #ffffff;
+      box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.25);
+      transform: translate(-50%, -50%);
+    }
+  `;
+
+  const wordEscapeHtml = (str) =>
+    String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+
+  const extractTextWithEmoji = (el) => {
+    if (!el) return "";
+    const out = [];
+    const walk = (node) => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        out.push(node.nodeValue || "");
+        return;
+      }
+      if (node.nodeType !== Node.ELEMENT_NODE) return;
+      if (node.tagName === "IMG") {
+        if (node.alt) out.push(node.alt);
+        return;
+      }
+      node.childNodes.forEach(walk);
+    };
+    walk(el);
+    return out.join("").replace(/\s+/g, " ").trim();
+  };
+
+  const formatShareTime = (raw) => {
+    const text = String(raw ?? "").trim();
+    if (!text) return "";
+    let date = null;
+    if (/^\d{10,13}$/.test(text)) {
+      const ms = text.length === 10 ? Number(text) * 1000 : Number(text);
+      date = new Date(ms);
+    } else {
+      const normalized = /^\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}/.test(text)
+        ? text.replace(/\s+/, "T").replace(/\s+([+-]\d{2}:?\d{2}|Z)$/i, "$1")
+        : text;
+      const parsed = Date.parse(normalized);
+      if (!Number.isNaN(parsed)) date = new Date(parsed);
+    }
+    if (!date || Number.isNaN(date.getTime())) return text.replace(/\s+/g, " ");
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, "0");
+    const d = String(date.getDate()).padStart(2, "0");
+    const hh = String(date.getHours()).padStart(2, "0");
+    const mm = String(date.getMinutes()).padStart(2, "0");
+    return `${y}-${m}-${d} ${hh}:${mm}`;
+  };
+
+  const SPOILER_SELECTOR =
+    ".spoiled, .spoiler, .spoiler-blurred, .spoiler-revealed, .nsk-spoiler, .heimu, .mask-text, .spoiler-text, [data-spoiler], [data-spoiled]";
+  const SPOILER_STRIP_CLASSES = [
+    "spoiled",
+    "spoiler",
+    "spoiler-blurred",
+    "spoiler-revealed",
+    "nsk-spoiler",
+    "heimu",
+    "mask-text",
+    "spoiler-text",
+  ];
+  const NOISE_SELECTOR = [
+    "script",
+    "style",
+    "noscript",
+    "template",
+    ".linuxdoscripts-btn",
+    ".codeblock-button-wrapper",
+    ".copy-code-btn",
+    ".copy-cmd",
+    ".fullscreen-code-btn",
+    ".open-popup-link",
+    ".lightbox-wrapper .meta",
+    "a.anchor",
+    ".quote-controls",
+    "img.avatar",
+    ".spoiler-overlay",
+    ".d-image-grid-toolbar",
+    ".cooked-selection-barrier",
+    ".widget-button",
+  ].join(", ");
+
+  const isPlaceholderImgSrc = (src) => {
+    if (!src) return true;
+    const lower = src.trim().toLowerCase();
+    return (
+      lower === "about:blank" ||
+      lower.startsWith("data:image/gif;base64,r0lgodlh") ||
+      lower.startsWith("data:image/svg+xml") && lower.includes("viewbox") && lower.length < 240 ||
+      /transparent|placeholder|spacer|blank\.gif/.test(lower)
+    );
+  };
+
+  const resolveImgBestUrl = (origImg, baseUrl) => {
+    const candidates = [
+      origImg.getAttribute("data-orig-src"),
+      origImg.getAttribute("data-src"),
+      origImg.getAttribute("data-original"),
+      origImg.getAttribute("data-actualsrc"),
+      origImg.getAttribute("data-lazy-src"),
+      origImg.currentSrc,
+      origImg.getAttribute("src"),
+    ];
+    const picture = origImg.closest("picture");
+    if (picture) {
+      picture.querySelectorAll("source[srcset]").forEach((s) => {
+        const first = (s.getAttribute("srcset") || "").split(",")[0]?.trim().split(/\s+/)[0];
+        if (first) candidates.push(first);
+      });
+    }
+    const lightboxHref = origImg.closest("a.lightbox")?.getAttribute("href");
+    if (lightboxHref) candidates.push(lightboxHref);
+
+    const pick =
+      candidates.find((c) => c && !isPlaceholderImgSrc(c) && !c.startsWith("data:")) ||
+      candidates.find((c) => c && !isPlaceholderImgSrc(c)) ||
+      candidates.find(Boolean);
+    if (!pick) return "";
+    try {
+      return new URL(pick.trim(), baseUrl || location.href).href;
+    } catch {
+      return pick.trim();
+    }
+  };
+
+  const isInlineEmojiImg = (origImg, cloneImg, isLiveDom) => {
+    if (origImg.classList.contains("emoji") || origImg.hasAttribute("data-emoji")) return true;
+    const src = (cloneImg.dataset.codexImgSrc || origImg.getAttribute("src") || "").toLowerCase();
+    if (/\/images\/emoji\/|\/emoji\/|\/smilies\/|twemoji/.test(src)) return true;
+    if (isLiveDom) {
+      const w = origImg.clientWidth || origImg.naturalWidth || Number(origImg.getAttribute("width")) || 0;
+      const h = origImg.clientHeight || origImg.naturalHeight || Number(origImg.getAttribute("height")) || 0;
+      if (w > 0 && h > 0 && w <= 40 && h <= 40 && !origImg.closest("a.lightbox, .lightbox-wrapper")) {
+        return true;
+      }
+    }
+    return false;
+  };
+
+  const isComputedSpoiler = (el) => {
+    const tag = el.tagName;
+    if (tag === "DETAILS" || tag === "SUMMARY" || tag === "IMG" || tag === "SVG") return false;
+    const cs = getComputedStyle(el);
+    if (cs.filter && /blur\((?!0(?:px)?\))/i.test(cs.filter)) return true;
+    if (
+      (cs.color === "transparent" || cs.color === "rgba(0, 0, 0, 0)") &&
+      cs.textShadow &&
+      cs.textShadow !== "none"
+    ) {
+      return true;
+    }
+    if (["SPAN", "A", "CODE", "EM", "STRONG", "DEL", "S", "B", "I"].includes(tag)) {
+      if (cs.backgroundColor && cs.backgroundColor !== "rgba(0, 0, 0, 0)" && cs.backgroundColor === cs.color) {
+        return true;
+      }
+    }
+    return false;
+  };
+
+  const inlineSvgSprites = (rootEl) => {
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    rootEl.querySelectorAll("svg use").forEach((useEl) => {
+      const svgEl = useEl.closest("svg");
+      const href = useEl.getAttribute("href") || useEl.getAttribute("xlink:href") || "";
+      const id = href.startsWith("#") ? href.slice(1) : "";
+      const symbol = id ? document.getElementById(id) : null;
+      if (!svgEl || !symbol) {
+        useEl.remove();
+        if (svgEl && !svgEl.querySelector("path, circle, rect, line, polygon, polyline, g")) {
+          svgEl.remove();
+        }
+        return;
+      }
+      if (!svgEl.getAttribute("viewBox") && symbol.getAttribute("viewBox")) {
+        svgEl.setAttribute("viewBox", symbol.getAttribute("viewBox"));
+      }
+      const g = document.createElementNS(SVG_NS, "g");
+      symbol.childNodes.forEach((child) => {
+        g.appendChild(child.cloneNode(true));
+      });
+      useEl.replaceWith(g);
+    });
+  };
+
+  const convertDetailsToWs = (rootEl) => {
+    const convertOne = (detailsEl) => {
+      // 先递归转换嵌套的内部 details
+      [...detailsEl.children].forEach((child) => {
+        if (child.tagName === "DETAILS") convertOne(child);
+      });
+      detailsEl.querySelectorAll("details").forEach((nested) => {
+        if (nested.parentNode) convertOne(nested);
+      });
+
+      const wasOpen = detailsEl.hasAttribute("open");
+      const wrap = document.createElement("div");
+      wrap.className = "ws-details";
+      wrap.dataset.origOpen = wasOpen ? "1" : "0";
+
+      const head = document.createElement("div");
+      head.className = "ws-details-summary";
+      const caret = document.createElement("span");
+      caret.className = "ws-details-caret";
+      caret.setAttribute("aria-hidden", "true");
+      const titleSpan = document.createElement("span");
+      titleSpan.className = "ws-details-title";
+      const summaryEl = [...detailsEl.children].find((c) => c.tagName === "SUMMARY");
+      if (summaryEl) {
+        while (summaryEl.firstChild) titleSpan.appendChild(summaryEl.firstChild);
+        summaryEl.remove();
+      } else {
+        titleSpan.textContent = "详细信息";
+      }
+      const tagSpan = document.createElement("span");
+      tagSpan.className = "ws-details-tag";
+      tagSpan.textContent = "已展开";
+      head.append(caret, titleSpan, tagSpan);
+
+      const body = document.createElement("div");
+      body.className = "ws-details-body";
+      while (detailsEl.firstChild) body.appendChild(detailsEl.firstChild);
+
+      wrap.append(head, body);
+      detailsEl.replaceWith(wrap);
+    };
+
+    while (rootEl.querySelector("details")) {
+      convertOne(rootEl.querySelector("details"));
+    }
+  };
+
+  const createPlaceholderCard = (text) => {
+    const box = document.createElement("div");
+    box.className = "ws-embed-placeholder";
+    box.textContent = text;
+    return box;
+  };
+
+  const prepareShareContent = (sourceEl, { isLiveDom = false, baseUrl = location.href } = {}) => {
+    const wrapper = document.createElement("div");
+    if (!sourceEl) return wrapper;
+
+    const cloned = sourceEl.cloneNode(true);
+    const origWalk = [sourceEl];
+    const cloneWalk = [cloned];
+    const spoilerRoots = [];
+
+    while (origWalk.length) {
+      const orig = origWalk.shift();
+      const clone = cloneWalk.shift();
+      if (!orig || !clone) continue;
+
+      if (orig.tagName === "IMG") {
+        const bestUrl = resolveImgBestUrl(orig, baseUrl);
+        if (bestUrl) {
+          if (bestUrl.startsWith("data:")) {
+            clone.src = bestUrl;
+            delete clone.dataset.codexImgSrc;
+          } else {
+            clone.dataset.codexImgSrc = bestUrl;
+            clone.removeAttribute("src");
+          }
+        }
+        if (isInlineEmojiImg(orig, clone, isLiveDom)) clone.dataset.codexEmoji = "1";
+      } else if (orig.tagName === "CANVAS") {
+        try {
+          const dataUrl = orig.toDataURL("image/png");
+          const img = document.createElement("img");
+          img.src = dataUrl;
+          img.dataset.codexImgSrc = dataUrl;
+          clone.replaceWith(img);
+          continue;
+        } catch {}
+      } else if (
+        orig !== sourceEl &&
+        orig.tagName !== "DETAILS" &&
+        orig.tagName !== "SUMMARY" &&
+        (orig.matches?.(SPOILER_SELECTOR) ||
+          (orig.style?.filter && /blur\((?!0(?:px)?\))/i.test(orig.style.filter)) ||
+          (isLiveDom && isComputedSpoiler(orig)))
+      ) {
+        spoilerRoots.push(clone);
+      }
+
+      const oChildren = orig.children || [];
+      const cChildren = clone.children || [];
+      for (let i = 0; i < oChildren.length && i < cChildren.length; i += 1) {
+        origWalk.push(oChildren[i]);
+        cloneWalk.push(cChildren[i]);
+      }
+    }
+
+    // 保留最外层命中为打码容器，避免嵌套重复标注
+    const spoilerSet = new Set(spoilerRoots);
+    spoilerRoots.forEach((node) => {
+      let p = node.parentElement;
+      while (p) {
+        if (spoilerSet.has(p)) return;
+        p = p.parentElement;
+      }
+      const isBlock = ["DIV", "P", "BLOCKQUOTE", "SECTION", "ARTICLE", "UL", "OL"].includes(node.tagName);
+      node.dataset.codexSpoiler = isBlock ? "block" : "inline";
+      node.classList.remove(...SPOILER_STRIP_CLASSES);
+      node.removeAttribute("data-spoiler");
+      node.removeAttribute("data-spoiled");
+      const clearSpoilerStyle = (el) => {
+        el.style?.removeProperty("filter");
+        el.style?.removeProperty("text-shadow");
+        el.style?.removeProperty("color");
+        el.style?.removeProperty("background");
+        el.style?.removeProperty("background-color");
+        el.style?.removeProperty("opacity");
+      };
+      clearSpoilerStyle(node);
+      node.querySelectorAll("*").forEach((desc) => {
+        desc.classList.remove(...SPOILER_STRIP_CLASSES);
+        clearSpoilerStyle(desc);
+        if (desc.tagName === "IMG") desc.dataset.codexSpoilerImg = "1";
+      });
+    });
+
+    while (cloned.firstChild) wrapper.appendChild(cloned.firstChild);
+
+    inlineSvgSprites(wrapper);
+    wrapper.querySelectorAll(NOISE_SELECTOR).forEach((el) => el.remove());
+    convertDetailsToWs(wrapper);
+
+    // 媒体与嵌入降级处理
+    wrapper.querySelectorAll(".lazy-video-container").forEach((box) => {
+      const thumb = box.querySelector("img");
+      if (thumb?.dataset.codexImgSrc) {
+        const card = document.createElement("div");
+        card.appendChild(thumb);
+        const note = createPlaceholderCard("▶ 视频内容（已保留封面预览）");
+        card.appendChild(note);
+        box.replaceWith(card);
+      } else {
+        box.replaceWith(createPlaceholderCard("▶ 嵌入式视频（导出长图已转为占位卡）"));
+      }
+    });
+
+    wrapper.querySelectorAll("video").forEach((video) => {
+      const poster = video.getAttribute("poster");
+      if (poster) {
+        const box = document.createElement("div");
+        const img = document.createElement("img");
+        try {
+          img.dataset.codexImgSrc = new URL(poster, baseUrl || location.href).href;
+        } catch {
+          img.dataset.codexImgSrc = poster;
+        }
+        box.appendChild(img);
+        box.appendChild(createPlaceholderCard("▶ 视频封面"));
+        video.replaceWith(box);
+      } else {
+        video.replaceWith(createPlaceholderCard("▶ 视频内容（静态长图占位）"));
+      }
+    });
+
+    wrapper.querySelectorAll("audio").forEach((audio) => {
+      audio.replaceWith(createPlaceholderCard("🔊 音频内容（静态长图占位）"));
+    });
+
+    wrapper.querySelectorAll("iframe").forEach((frame) => {
+      let host = "外部页面";
+      try {
+        host = new URL(frame.getAttribute("src") || "", baseUrl || location.href).hostname || host;
+      } catch {}
+      frame.replaceWith(createPlaceholderCard(`🔗 嵌入内容：${host}`));
+    });
+
+    wrapper.querySelectorAll("pre").forEach((pre) => {
+      const code = pre.querySelector("code");
+      const cls = `${pre.className || ""} ${code?.className || ""}`;
+      const match = cls.match(/(?:^|\s)(?:lang|language)-([a-zA-Z0-9_+-]+)/);
+      if (match?.[1] && match[1] !== "auto") pre.dataset.lang = match[1];
+    });
+
+    // 统一清理属性与内联外部 URL，保证 XMLSerializer 与 foreignObject 安全
+    wrapper.querySelectorAll("*").forEach((el) => {
+      [...el.attributes].forEach((attr) => {
+        const name = attr.name;
+        if (
+          /^on/i.test(name) ||
+          ["srcset", "sizes", "loading", "decoding", "contenteditable"].includes(name.toLowerCase()) ||
+          !/^[A-Za-z_][A-Za-z0-9_.:-]*$/.test(name)
+        ) {
+          el.removeAttribute(name);
+        }
+      });
+      const styleVal = el.getAttribute("style");
+      if (styleVal && /url\(\s*['"]?https?:/i.test(styleVal)) {
+        el.setAttribute("style", styleVal.replace(/url\([^)]*https?:[^)]*\)/gi, "none"));
+      }
+      if (el.tagName === "A") {
+        const href = el.getAttribute("href");
+        if (href && !href.startsWith("#") && !/^javascript:/i.test(href)) {
+          try {
+            el.setAttribute("href", new URL(href, baseUrl || location.href).href);
+          } catch {}
+        }
+      }
+    });
+
+    return wrapper;
+  };
+
+  const detectImageMime = async (blob, headerType) => {
+    const cleaned = (headerType || blob.type || "").split(";")[0].trim().toLowerCase();
+    if (cleaned === "text/html" || cleaned === "application/xhtml+xml") {
+      throw new Error("HTML response");
+    }
+    const headBytes = new Uint8Array(await blob.slice(0, 128).arrayBuffer());
+    const textHead = new TextDecoder("utf-8", { fatal: false }).decode(headBytes).trimStart().toLowerCase();
+    if (textHead.startsWith("<!doctype") || textHead.startsWith("<html")) {
+      throw new Error("HTML body");
+    }
+    if (cleaned.startsWith("image/")) return cleaned;
+    if (headBytes[0] === 0x89 && headBytes[1] === 0x50 && headBytes[2] === 0x4e && headBytes[3] === 0x47) {
+      return "image/png";
+    }
+    if (headBytes[0] === 0xff && headBytes[1] === 0xd8 && headBytes[2] === 0xff) {
+      return "image/jpeg";
+    }
+    if (textHead.startsWith("gif8")) return "image/gif";
+    if (
+      headBytes[0] === 0x52 &&
+      headBytes[1] === 0x49 &&
+      headBytes[2] === 0x46 &&
+      headBytes[3] === 0x46 &&
+      headBytes[8] === 0x57 &&
+      headBytes[9] === 0x45 &&
+      headBytes[10] === 0x42 &&
+      headBytes[11] === 0x50
+    ) {
+      return "image/webp";
+    }
+    if (headBytes[0] === 0x42 && headBytes[1] === 0x4d) return "image/bmp";
+    if (
+      headBytes[4] === 0x66 &&
+      headBytes[5] === 0x74 &&
+      headBytes[6] === 0x79 &&
+      headBytes[7] === 0x70 &&
+      (textHead.includes("avif") || textHead.includes("avis"))
+    ) {
+      return "image/avif";
+    }
+    if (textHead.startsWith("<svg") || (textHead.startsWith("<?xml") && textHead.includes("<svg"))) {
+      return "image/svg+xml";
+    }
+    return "image/png";
+  };
+
+  const blobToDataUrl = (blob) =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(new Error("FileReader failed"));
+      reader.readAsDataURL(blob);
+    });
+
+  const downscaleImageDataUrl = async (dataUrl, mime, blobSize) => {
+    if (mime === "image/svg+xml" || mime === "image/gif") return dataUrl;
+    const needSizeShrink = blobSize > 1.5 * 1024 * 1024;
+    return await new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        if (!needSizeShrink && img.naturalWidth <= 1600) {
+          resolve(dataUrl);
+          return;
+        }
+        try {
+          const maxW = 1600;
+          const scale = img.naturalWidth > maxW ? maxW / img.naturalWidth : 1;
+          const w = Math.max(1, Math.round(img.naturalWidth * scale));
+          const h = Math.max(1, Math.round(img.naturalHeight * scale));
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          const outMime = mime === "image/jpeg" ? "image/jpeg" : "image/png";
+          const quality = outMime === "image/jpeg" ? 0.92 : undefined;
+          resolve(canvas.toDataURL(outMime, quality));
+        } catch {
+          resolve(dataUrl);
+        }
+      };
+      img.onerror = () => resolve(dataUrl);
+      img.src = dataUrl;
+    });
+  };
+
+  const gmFetchBlob = (url, headers, anonymous = false) =>
+    new Promise((resolve, reject) => {
+      if (typeof GM_xmlhttpRequest !== "function") {
+        reject(new Error("GM_xmlhttpRequest unavailable"));
+        return;
+      }
+      GM_xmlhttpRequest({
+        method: "GET",
+        url,
+        responseType: "blob",
+        timeout: 12000,
+        anonymous,
+        headers,
+        onload: (res) => {
+          if (res.status >= 200 && res.status < 300 && res.response) {
+            const ct = res.responseHeaders?.match(/^content-type:\s*(.+)$/im)?.[1] || "";
+            resolve({ blob: res.response, contentType: ct });
+          } else {
+            const err = new Error(`HTTP ${res.status}`);
+            err.status = res.status;
+            reject(err);
+          }
+        },
+        onerror: () => reject(new Error("Network error")),
+        ontimeout: () => reject(new Error("Timeout")),
+      });
+    });
+
+  const fetchImageAsDataUrl = async (url) => {
+    if (url.startsWith("data:")) return url;
+    let sameOrigin = false;
+    try {
+      sameOrigin = url.startsWith("blob:") || new URL(url, location.href).origin === location.origin;
+    } catch {}
+
+    let blob = null;
+    let contentType = "";
+
+    if (sameOrigin) {
+      try {
+        const res = await fetch(url, { credentials: "include" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        contentType = res.headers.get("content-type") || "";
+        blob = await res.blob();
+      } catch {}
+    }
+
+    if (!blob) {
+      if (typeof GM_xmlhttpRequest === "function") {
+        try {
+          const out = await gmFetchBlob(url, { Referer: `${location.origin}/` }, false);
+          blob = out.blob;
+          contentType = out.contentType;
+        } catch (err) {
+          if (err?.status === 403) {
+            const out = await gmFetchBlob(url, {}, true);
+            blob = out.blob;
+            contentType = out.contentType;
+          } else {
+            throw err;
+          }
+        }
+      } else {
+        const res = await fetch(url, { mode: "cors", credentials: "omit" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        contentType = res.headers.get("content-type") || "";
+        blob = await res.blob();
+      }
+    }
+
+    const mime = await detectImageMime(blob, contentType);
+    const typedBlob = blob.type === mime ? blob : new Blob([blob], { type: mime });
+    const rawDataUrl = await blobToDataUrl(typedBlob);
+    return await downscaleImageDataUrl(rawDataUrl, mime, typedBlob.size);
+  };
+
+  const inlineShareImages = async (cardRoot, cache, onProgress) => {
+    cardRoot.querySelectorAll("img[data-codex-img-src]").forEach((img) => {
+      const raw = img.dataset.codexImgSrc || "";
+      if (raw.startsWith("data:")) {
+        img.src = raw;
+        img.removeAttribute("data-codex-img-src");
+      }
+    });
+    const imgs = [...cardRoot.querySelectorAll("img[data-codex-img-src], img[src]")].filter((img) => {
+      const raw = img.dataset.codexImgSrc || img.getAttribute("src") || "";
+      return raw && !raw.startsWith("data:");
+    });
+    const total = imgs.length;
+    if (!total) {
+      onProgress?.(0, 0, 0);
+      return;
+    }
+
+    let done = 0;
+    let failed = 0;
+    let cursor = 0;
+    onProgress?.(0, total, 0);
+
+    const worker = async () => {
+      while (cursor < imgs.length) {
+        const img = imgs[cursor++];
+        const url = img.dataset.codexImgSrc || img.getAttribute("src") || "";
+        if (!cache.has(url)) {
+          cache.set(
+            url,
+            fetchImageAsDataUrl(url).then(
+              (dataUrl) => ({ ok: true, dataUrl }),
+              (err) => ({ ok: false, error: err?.message || "load failed" }),
+            ),
+          );
+        }
+        const result = await cache.get(url);
+        if (result.ok) {
+          img.src = result.dataUrl;
+          img.removeAttribute("data-codex-img-src");
+        } else {
+          failed += 1;
+          if (img.dataset.codexEmoji === "1") {
+            img.replaceWith(document.createTextNode(img.alt || ""));
+          } else {
+            let host = "";
+            try {
+              host = new URL(url).hostname;
+            } catch {}
+            const label = img.alt ? `${img.alt} (${host || "图片"})` : host || "图片";
+            img.replaceWith(createPlaceholderCard(`🖼 图片加载失败：${label}`));
+          }
+        }
+        done += 1;
+        onProgress?.(done, total, failed);
+      }
+    };
+
+    const pool = Array.from({ length: Math.min(4, total) }, worker);
+    await Promise.all(pool);
+  };
+
+  const svgToDataUrl = (svgStr) => {
+    try {
+      const bytes = new TextEncoder().encode(svgStr);
+      let binary = "";
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+      }
+      return `data:image/svg+xml;base64,${btoa(binary)}`;
+    } catch {
+      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgStr)}`;
+    }
+  };
+
+  const exportCardToPngBlob = async (cardEl) => {
+    const cardClone = cardEl.cloneNode(true);
+    cardClone.querySelectorAll("img").forEach((img) => {
+      const src = img.getAttribute("src") || "";
+      if (!src.startsWith("data:")) {
+        if (img.dataset.codexEmoji === "1") {
+          img.replaceWith(document.createTextNode(img.alt || ""));
+        } else {
+          img.replaceWith(createPlaceholderCard("🖼 图片未加载"));
+        }
+      }
+    });
+
+    // 在隔离 Shadow DOM 中精确测量与 foreignObject 一致的宽高，避免受宿主样式影响
+    let width = Math.max(1, Math.round(cardEl.offsetWidth || 860));
+    let height = Math.max(1, Math.ceil(cardEl.scrollHeight || 400));
+    const measureHost = document.createElement("div");
+    measureHost.style.cssText =
+      "position:fixed;left:-99999px;top:0;width:860px;margin:0;padding:0;visibility:hidden;pointer-events:none;";
+    const measureShadow = measureHost.attachShadow({ mode: "closed" });
+    const measureStyle = document.createElement("style");
+    measureStyle.textContent = WORD_SHARE_CARD_CSS;
+    measureShadow.append(measureStyle, cardClone);
+    (document.body || document.documentElement).appendChild(measureHost);
+    try {
+      const rect = cardClone.getBoundingClientRect();
+      width = Math.max(1, Math.round(rect.width || 860));
+      height = Math.max(1, Math.ceil(Math.max(rect.height, cardClone.scrollHeight) || 400));
+    } finally {
+      measureHost.remove();
+    }
+
+    let scale = 2;
+    const maxEdge = 30000;
+    const maxArea = 180000000;
+    if (height * scale > maxEdge) scale = maxEdge / height;
+    if (width * scale > maxEdge) scale = Math.min(scale, maxEdge / width);
+    if (width * height * scale * scale > maxArea) {
+      scale = Math.min(scale, Math.sqrt(maxArea / (width * height)));
+    }
+    scale = Math.max(1, scale);
+
+    const XHTML_NS = "http://www.w3.org/1999/xhtml";
+    const rootDiv = document.createElementNS(XHTML_NS, "div");
+    rootDiv.setAttribute("xmlns", XHTML_NS);
+    rootDiv.setAttribute("style", `width:${width}px;margin:0;padding:0;`);
+    const styleEl = document.createElementNS(XHTML_NS, "style");
+    styleEl.textContent = WORD_SHARE_CARD_CSS;
+    rootDiv.append(styleEl, cardClone);
+
+    const serialized = new XMLSerializer()
+      .serializeToString(rootDiv)
+      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "");
+    const svgStr = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><foreignObject x="0" y="0" width="${width}" height="${height}">${serialized}</foreignObject></svg>`;
+    const svgUrl = svgToDataUrl(svgStr);
+
+    const img = await new Promise((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error("SVG render failed"));
+      el.src = svgUrl;
+    });
+
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(width * scale);
+    canvas.height = Math.round(height * scale);
+    const ctx = canvas.getContext("2d");
+    ctx.scale(scale, scale);
+    ctx.drawImage(img, 0, 0, width, height);
+
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+    if (!blob) throw new Error("Canvas PNG export failed");
+    return blob;
+  };
+
+  const countShareCardWords = (cardEl) => {
+    const chunks = [];
+    const titleEl = cardEl.querySelector(".ws-title");
+    if (titleEl) chunks.push(titleEl.textContent || "");
+
+    const countVisibleText = (container) => {
+      if (!container) return;
+      const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          const el = node.parentElement;
+          if (!el) return NodeFilter.FILTER_REJECT;
+          if (el.closest(".ws-details-tag, .ws-details-caret")) return NodeFilter.FILTER_REJECT;
+          if (cardEl.dataset.details === "collapse") {
+            const collapsedBody = el.closest('.ws-details[data-orig-open="0"] > .ws-details-body');
+            if (collapsedBody) return NodeFilter.FILTER_REJECT;
+          }
+          return NodeFilter.FILTER_ACCEPT;
+        },
+      });
+      let n;
+      while ((n = walker.nextNode())) chunks.push(n.nodeValue || "");
+    };
+
+    countVisibleText(cardEl.querySelector(".ws-body"));
+    if (cardEl.dataset.supplements !== "hide") {
+      countVisibleText(cardEl.querySelector(".ws-supplements"));
+    }
+    return [...chunks.join("").replace(/\s+/g, "")].length;
+  };
+
+  const buildWordShareCard = (post, state) => {
+    const I = WORD_ICONS;
+    let autosaveOn = false;
+    try {
+      autosaveOn = localStorage.getItem("codex-word-autosave") === "on";
+    } catch {}
+
+    const ribbonActions = post.ribbonActions?.length
+      ? post.ribbonActions
+      : [
+          { icon: "compose", label: "发帖" },
+          { icon: "like", label: "点赞" },
+          { icon: "star", label: "收藏" },
+          { icon: "reply", label: "回复" },
+        ];
+    const ribbonButtonsHtml = ribbonActions
+      .map((a) => `<span class="ws-big">${I[a.icon] || ""}<span>${wordEscapeHtml(a.label)}</span></span>`)
+      .join("");
+
+    const card = document.createElement("div");
+    card.className = "ws-card";
+    card.dataset.theme = state.theme;
+    card.dataset.frame = state.frame;
+    card.dataset.spoiler = state.spoiler;
+    card.dataset.spoilerStyle = post.spoilerStyle || "bar";
+    card.dataset.details = state.details;
+    card.dataset.supplements = state.supplements;
+    card.dataset.footer = state.footer;
+
+    const tabsHtml = ["开始", "插入", "绘图", "设计", "布局", "引用", "邮件", "审阅", "视图"]
+      .map((t, i) => `<span class="ws-tab${i === 0 ? " is-active" : ""}">${t}</span>`)
+      .join("");
+
+    card.innerHTML = `
+      <div class="ws-chrome-top">
+        <div class="ws-titlebar">
+          <div class="ws-title-left">
+            <span class="ws-traffic"><i class="ws-traffic-r"></i><i class="ws-traffic-y"></i><i class="ws-traffic-g"></i></span>
+            <span class="ws-autosave${autosaveOn ? " is-on" : ""}"><span>自动保存</span><span class="ws-switch"><span class="ws-switch-dot"></span></span></span>
+            <span class="ws-tb-btn">${I.home}</span>
+            <span class="ws-tb-btn">${I.save}</span>
+            <span class="ws-tb-btn">${I.print}</span>
+          </div>
+          <div class="ws-doc-title">${wordEscapeHtml(post.title || "工作记录")}</div>
+          <div class="ws-title-right">
+            <span class="ws-tb-btn">${I.comment}</span>
+            <span class="ws-pill ws-pill-edit">${I.pencil}<span>编辑</span><span class="ws-caret">${I.caret}</span></span>
+            <span class="ws-pill ws-pill-share">${I.share}<span>共享</span><span class="ws-caret">${I.caret}</span></span>
+            <span class="ws-round">${I.search}</span>
+          </div>
+        </div>
+        <div class="ws-tabs">${tabsHtml}</div>
+        <div class="ws-ribbon">
+          <div class="ws-ribbon-card">
+            <div class="ws-group is-first">
+              <span class="ws-big">${I.paste}<span>粘贴</span></span>
+              <span class="ws-mini-stack">
+                <span class="ws-btn is-disabled">${I.cut}</span>
+                <span class="ws-btn is-disabled">${I.copy}</span>
+                <span class="ws-btn">${I.painter}</span>
+              </span>
+            </div>
+            <div class="ws-group">
+              <div class="ws-stack">
+                <div class="ws-line">
+                  <span class="ws-combo" style="width:90px"><span>等线 (正文)</span><span class="ws-caret">${I.caret}</span></span>
+                  <span class="ws-combo" style="width:40px"><span>11</span><span class="ws-caret">${I.caret}</span></span>
+                  <span class="ws-btn">${I.grow}</span>
+                  <span class="ws-btn">${I.shrink}</span>
+                </div>
+                <div class="ws-line">
+                  <span class="ws-btn"><b>B</b></span>
+                  <span class="ws-btn"><i style="font-family:Georgia,serif">I</i></span>
+                  <span class="ws-btn"><u>U</u></span>
+                  <span class="ws-btn"><s>ab</s></span>
+                  <span class="ws-sep"></span>
+                  <span class="ws-btn">${I.highlight}</span>
+                  <span class="ws-btn">${I.fontColor}</span>
+                </div>
+              </div>
+            </div>
+            <div class="ws-group">
+              <div class="ws-stack">
+                <div class="ws-line">
+                  <span class="ws-btn">${I.bullets}</span>
+                  <span class="ws-btn">${I.numbering}</span>
+                  <span class="ws-btn">${I.outdent}</span>
+                  <span class="ws-btn">${I.indent}</span>
+                </div>
+                <div class="ws-line">
+                  <span class="ws-btn is-on">${I.alignLeft}</span>
+                  <span class="ws-btn">${I.alignCenter}</span>
+                  <span class="ws-btn">${I.alignRight}</span>
+                  <span class="ws-btn">${I.spacing}</span>
+                </div>
+              </div>
+            </div>
+            <div class="ws-group">
+              <span class="ws-big">${I.styles}<span>样式</span></span>
+            </div>
+            <div class="ws-group">${ribbonButtonsHtml}</div>
+            <div class="ws-group" style="margin-left:auto">
+              <span class="ws-big">${I.dictate}<span>听写</span></span>
+              <span class="ws-big">${I.editor}<span>编辑器</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="ws-workspace">
+        <div class="ws-paper">
+          <div class="ws-header">
+            <h1 class="ws-title">${wordEscapeHtml(post.title || "")}</h1>
+            <div class="ws-meta"></div>
+          </div>
+          <div class="ws-body"></div>
+          <div class="ws-footer">
+            <span class="ws-footer-link"></span>
+            <span>Generated by ForumTouchFish</span>
+          </div>
+        </div>
+      </div>
+      <div class="ws-status">
+        <div class="ws-status-side">
+          <span>第 1 页，共 1 页</span>
+          <span class="ws-word-count">0 个字</span>
+          <span class="ws-status-item">${I.proofing}<span>简体中文(中国大陆)</span></span>
+          <span class="ws-status-item">${I.a11y}<span>辅助功能: 一切就绪</span></span>
+        </div>
+        <div class="ws-status-side">
+          <span class="ws-status-item">${I.focus}<span>专注</span></span>
+          <span class="ws-status-views">
+            <span class="ws-view-btn is-active">${I.printLayout}</span>
+            <span class="ws-view-btn">${I.webLayout}</span>
+            <span class="ws-view-btn">${I.outline}</span>
+            <span class="ws-view-btn">${I.draft}</span>
+          </span>
+          <span class="ws-status-item"><span>−</span><span class="ws-slider"></span><span>+</span><span>100%</span></span>
+        </div>
+      </div>
+    `;
+
+    const metaEl = card.querySelector(".ws-meta");
+    const siteCat = [post.siteName, post.category].filter(Boolean).join(" · ");
+    if (siteCat) {
+      const chip = document.createElement("span");
+      chip.className = "ws-chip";
+      chip.textContent = siteCat;
+      metaEl.appendChild(chip);
+    }
+    if (post.author) {
+      const authorEl = document.createElement("span");
+      authorEl.textContent = `作者：${post.author}`;
+      metaEl.appendChild(authorEl);
+    }
+    const timeStr = formatShareTime(post.time);
+    if (timeStr) {
+      const timeEl = document.createElement("span");
+      timeEl.textContent = timeStr;
+      metaEl.appendChild(timeEl);
+    }
+    (post.tags || []).forEach((tag) => {
+      const tagEl = document.createElement("span");
+      tagEl.className = "ws-tag";
+      tagEl.textContent = `# ${tag}`;
+      metaEl.appendChild(tagEl);
+    });
+
+    const bodyEl = card.querySelector(".ws-body");
+    const prepared = prepareShareContent(post.contentEl, {
+      isLiveDom: Boolean(post.isLiveDom),
+      baseUrl: post.baseUrl || location.href,
+    });
+    if (prepared.childNodes.length && (prepared.textContent.trim() || prepared.querySelector("img, svg, pre, table"))) {
+      while (prepared.firstChild) bodyEl.appendChild(prepared.firstChild);
+    } else {
+      const emptyNote = document.createElement("p");
+      emptyNote.style.color = "var(--ws-muted)";
+      emptyNote.textContent = "（该主题仅包含标题，无正文内容）";
+      bodyEl.appendChild(emptyNote);
+    }
+
+    if (post.supplements?.length) {
+      const supWrap = document.createElement("div");
+      supWrap.className = "ws-supplements";
+      post.supplements.forEach((item) => {
+        const sub = document.createElement("div");
+        sub.className = "ws-subtle";
+        const head = document.createElement("div");
+        head.className = "ws-subtle-head";
+        head.textContent = item.label || "附言";
+        const subBody = prepareShareContent(item.contentEl, {
+          isLiveDom: Boolean(post.isLiveDom),
+          baseUrl: post.baseUrl || location.href,
+        });
+        sub.append(head, subBody);
+        supWrap.appendChild(sub);
+      });
+      card.querySelector(".ws-footer").before(supWrap);
+    }
+
+    card.querySelector(".ws-footer-link").textContent = [post.siteName, post.url].filter(Boolean).join(" · ");
+    const wordCountEl = card.querySelector(".ws-word-count");
+    if (wordCountEl) wordCountEl.textContent = `${countShareCardWords(card)} 个字`;
+
+    return card;
+  };
+
+  const openWordShareModal = async (extractPost) => {
+    const existing = document.getElementById("codex-word-share-modal");
+    if (existing) existing.remove();
+
+    const state = {
+      frame: "compact",
+      theme: document.documentElement.classList.contains("codex-word-dark") ? "dark" : "light",
+      spoiler: "reveal",
+      details: "expand",
+      supplements: "show",
+      footer: "show",
+    };
+
+    const modal = document.createElement("div");
+    modal.id = "codex-word-share-modal";
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+    modal.setAttribute("aria-label", "生成主贴分享图");
+    modal.innerHTML = `
+      <div class="codex-share-bar">
+        <div class="codex-share-controls">
+          <div class="codex-share-group" data-group="frame">
+            <span class="codex-share-group-label">外框</span>
+            <button type="button" class="codex-share-opt" data-val="compact">精简</button>
+            <button type="button" class="codex-share-opt" data-val="full">完整</button>
+          </div>
+          <div class="codex-share-group" data-group="theme">
+            <span class="codex-share-group-label">主题</span>
+            <button type="button" class="codex-share-opt" data-val="light">浅色</button>
+            <button type="button" class="codex-share-opt" data-val="dark">深色</button>
+          </div>
+          <div class="codex-share-group" data-group="spoiler">
+            <span class="codex-share-group-label">打码</span>
+            <button type="button" class="codex-share-opt" data-val="reveal">揭开</button>
+            <button type="button" class="codex-share-opt" data-val="mask">遮罩</button>
+          </div>
+          <div class="codex-share-group" data-group="details">
+            <span class="codex-share-group-label">折叠</span>
+            <button type="button" class="codex-share-opt" data-val="expand">展开</button>
+            <button type="button" class="codex-share-opt" data-val="collapse">收起</button>
+          </div>
+          <div class="codex-share-group" data-group="supplements" style="display:none">
+            <span class="codex-share-group-label">附言</span>
+            <button type="button" class="codex-share-opt" data-val="show">含</button>
+            <button type="button" class="codex-share-opt" data-val="hide">不含</button>
+          </div>
+          <div class="codex-share-group" data-group="footer">
+            <span class="codex-share-group-label">来源</span>
+            <button type="button" class="codex-share-opt" data-val="show">显示</button>
+            <button type="button" class="codex-share-opt" data-val="hide">隐藏</button>
+          </div>
+        </div>
+        <div class="codex-share-actions">
+          <span class="codex-share-status">正在提取主贴...</span>
+          <button type="button" class="codex-share-btn" data-act="copy" disabled>复制图片</button>
+          <button type="button" class="codex-share-btn is-primary" data-act="download" disabled>下载 PNG</button>
+          <button type="button" class="codex-share-close" title="关闭 (Esc)" aria-label="关闭">×</button>
+        </div>
+      </div>
+      <div class="codex-share-stage">
+        <div class="codex-share-msg">正在提取主贴内容并准备预览...</div>
+      </div>
+    `;
+
+    const close = () => {
+      document.removeEventListener("keydown", onKeydown);
+      document.documentElement.classList.remove("codex-word-share-open");
+      modal.remove();
+    };
+    const onKeydown = (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        close();
+      }
+    };
+
+    document.documentElement.classList.add("codex-word-share-open");
+    document.addEventListener("keydown", onKeydown);
+    document.body.appendChild(modal);
+
+    const statusEl = modal.querySelector(".codex-share-status");
+    const stageEl = modal.querySelector(".codex-share-stage");
+    const copyBtn = modal.querySelector('[data-act="copy"]');
+    const downloadBtn = modal.querySelector('[data-act="download"]');
+    const supGroup = modal.querySelector('[data-group="supplements"]');
+    let cardEl = null;
+    let postTitle = "word-share";
+    let pendingImages = Promise.resolve();
+    const imageCache = new Map();
+
+    const setStatus = (text, isError = false) => {
+      statusEl.textContent = text;
+      statusEl.classList.toggle("is-error", isError);
+    };
+
+    const syncControls = () => {
+      modal.querySelectorAll("[data-group]").forEach((group) => {
+        const key = group.dataset.group;
+        group.querySelectorAll(".codex-share-opt").forEach((btn) => {
+          btn.classList.toggle("is-on", btn.dataset.val === state[key]);
+        });
+      });
+      if (cardEl) {
+        Object.entries(state).forEach(([k, v]) => {
+          cardEl.dataset[k] = v;
+        });
+        const wc = cardEl.querySelector(".ws-word-count");
+        if (wc) wc.textContent = `${countShareCardWords(cardEl)} 个字`;
+      }
+    };
+
+    syncControls();
+    modal.querySelector(".codex-share-close").addEventListener("click", close);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal || e.target === stageEl) close();
+    });
+    modal.querySelector(".codex-share-controls").addEventListener("click", (e) => {
+      const btn = e.target.closest(".codex-share-opt");
+      const group = btn?.closest("[data-group]");
+      if (!btn || !group) return;
+      state[group.dataset.group] = btn.dataset.val;
+      syncControls();
+    });
+
+    let post = null;
+    try {
+      post = await extractPost();
+    } catch (err) {
+      if (!modal.isConnected) return;
+      setStatus("提取失败", true);
+      stageEl.innerHTML = `<div class="codex-share-msg">无法获取主贴内容：${wordEscapeHtml(err?.message || "请刷新页面后重试")}</div>`;
+      return;
+    }
+
+    if (!modal.isConnected) return;
+    if (!post) {
+      setStatus("未找到主贴", true);
+      stageEl.innerHTML = '<div class="codex-share-msg">当前页面未检测到主贴内容，请在帖子详情页重试。</div>';
+      return;
+    }
+
+    postTitle = post.title || "word-share";
+    if (post.supplements?.length) supGroup.style.display = "inline-flex";
+
+    cardEl = buildWordShareCard(post, state);
+    const frame = document.createElement("div");
+    frame.className = "codex-share-frame";
+    const frameShadow = frame.attachShadow({ mode: "open" });
+    const frameStyle = document.createElement("style");
+    frameStyle.textContent = WORD_SHARE_CARD_CSS;
+    frameShadow.append(frameStyle, cardEl);
+    stageEl.innerHTML = "";
+    stageEl.appendChild(frame);
+    syncControls();
+
+    copyBtn.disabled = false;
+    downloadBtn.disabled = false;
+    setStatus("正在准备图片...");
+
+    pendingImages = inlineShareImages(cardEl, imageCache, (done, total, failed) => {
+      if (!modal.isConnected) return;
+      if (total === 0) {
+        setStatus("已就绪");
+      } else if (done < total) {
+        setStatus(`图片加载中 ${done}/${total}...`);
+      } else if (failed > 0) {
+        setStatus(`已就绪（${failed} 张图片用占位替代）`);
+      } else {
+        setStatus(`已就绪（${total} 张图片已内联）`);
+      }
+    });
+
+    copyBtn.addEventListener("click", () => {
+      if (!cardEl) return;
+      const wordPageWin = typeof unsafeWindow !== "undefined" ? unsafeWindow : window;
+      const ClipboardItemCtor = window.ClipboardItem || wordPageWin.ClipboardItem;
+      if (!ClipboardItemCtor || !navigator.clipboard?.write) {
+        setStatus("当前浏览器不支持剪贴板写图，请点「下载 PNG」", true);
+        return;
+      }
+
+      copyBtn.disabled = true;
+      downloadBtn.disabled = true;
+      setStatus("正在生成并复制...");
+
+      const makePng = async () => {
+        await pendingImages;
+        return await exportCardToPngBlob(cardEl);
+      };
+
+      const finish = (ok, err) => {
+        if (!modal.isConnected) return;
+        copyBtn.disabled = false;
+        downloadBtn.disabled = false;
+        if (ok) {
+          setStatus("已复制图片到剪贴板");
+        } else {
+          setStatus(`复制失败（${err?.message || "权限受限"}），请点「下载 PNG」`, true);
+        }
+      };
+
+      try {
+        navigator.clipboard
+          .write([new ClipboardItemCtor({ "image/png": makePng() })])
+          .then(() => finish(true), async (err) => {
+            try {
+              const blob = await makePng();
+              await navigator.clipboard.write([new ClipboardItemCtor({ "image/png": blob })]);
+              finish(true);
+            } catch (e2) {
+              finish(false, e2 || err);
+            }
+          });
+      } catch (err) {
+        makePng()
+          .then((blob) => navigator.clipboard.write([new ClipboardItemCtor({ "image/png": blob })]))
+          .then(() => finish(true), (e2) => finish(false, e2 || err));
+      }
+    });
+
+    downloadBtn.addEventListener("click", async () => {
+      if (!cardEl) return;
+      copyBtn.disabled = true;
+      downloadBtn.disabled = true;
+      setStatus("正在导出 PNG...");
+      try {
+        await pendingImages;
+        const blob = await exportCardToPngBlob(cardEl);
+        const safeName =
+          postTitle
+            .replace(/[\\/:*?"<>|\r\n]+/g, "_")
+            .replace(/\s+/g, " ")
+            .trim()
+            .slice(0, 60) || "word-share";
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${safeName}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+        if (modal.isConnected) setStatus("已开始下载 PNG");
+      } catch (err) {
+        if (modal.isConnected) setStatus(`导出失败：${err?.message || "未知错误"}`, true);
+      } finally {
+        if (modal.isConnected) {
+          copyBtn.disabled = false;
+          downloadBtn.disabled = false;
+        }
+      }
+    });
   };
   /* ===== Word 界面结束 ===== */
 
   const home = "/";
   const create = "/new-discussion";
   let manualToggleUntil = 0;
+  let shareController = null;
 
   document.documentElement.classList.add("codex-word-theme", "codex-word-nodeseek");
 
@@ -1849,6 +4332,9 @@
       wordCountLabel.textContent = `${wordCount} 个字`;
     }
 
+    const isPost = /^\/post-\d+(?:-\d+)?\/?$/.test(location.pathname);
+    shareController?.setShareReady(isPost);
+
     syncComposeActions(group);
     const sources = postActions.map(findPostAction);
     const available = sources.some(Boolean);
@@ -1932,7 +4418,8 @@
 
       requestAnimationFrame(() => {
         align();
-        editor.querySelector(".CodeMirror")?.CodeMirror?.refresh();
+        const cmEl = editor.querySelector(".CodeMirror");
+        (cmEl?.wrappedJSObject?.CodeMirror || cmEl?.CodeMirror)?.refresh();
       });
     };
 
@@ -1991,12 +4478,82 @@
     );
   };
 
+  const extractSharePost = async () => {
+    const match = location.pathname.match(/^\/post-(\d+)(?:-(\d+))?\/?$/);
+    if (!match) return null;
+    const postId = match[1];
+    const siteName = location.hostname.includes("deepflood") ? "DeepFlood" : "NodeSeek";
+    const canonicalUrl = `${location.origin}/post-${postId}-1`;
+    const ribbonActions = [
+      { icon: "compose", label: "发帖" },
+      { icon: "like", label: "点赞" },
+      { icon: "drumstick", label: "鸡腿" },
+      { icon: "star", label: "收藏" },
+      { icon: "reply", label: "回复" },
+    ];
+
+    const readFromDoc = (doc, isLiveDom) => {
+      const post0 = doc.querySelector("#nsk-body-left .content-item[id='0']");
+      const contentEl = post0?.querySelector(".post-content");
+      if (!post0 || !contentEl) return null;
+
+      const titleEl = doc.querySelector(
+        ".nsk-post .post-title h1, .nsk-post h1.post-title, #nsk-body-left h1.post-title, #nsk-body-left .post-title, #nsk-body-left h1",
+      );
+      const title =
+        extractTextWithEmoji(titleEl) ||
+        (doc.title || document.title).replace(/\s*[-–|]\s*(NodeSeek|DeepFlood).*$/i, "").trim();
+      const category =
+        doc
+          .querySelector('#nsk-body-left a[href^="/categories/"], #nsk-body-left .post-category, .nsk-post a[href^="/categories/"]')
+          ?.textContent.trim() || "";
+      const author =
+        post0.querySelector('.author-name, a[href^="/space/"], .user-head a[href^="/space/"]')?.textContent.trim() || "";
+      const timeEl = post0.querySelector(".date-created time, time[datetime], .date-created, .post-time");
+      const time =
+        timeEl?.getAttribute("datetime") || timeEl?.getAttribute("title") || timeEl?.textContent.trim() || "";
+      const tags = [
+        ...new Set(
+          [...doc.querySelectorAll('#nsk-body-left .post-tag, #nsk-body-left a[href^="/tags/"], #nsk-body-left .tag-item')]
+            .map((e) => e.textContent.trim())
+            .filter(Boolean),
+        ),
+      ];
+
+      return {
+        siteKey: "nodeseek",
+        siteName,
+        title,
+        url: canonicalUrl,
+        category,
+        author,
+        time,
+        tags,
+        contentEl,
+        isLiveDom,
+        baseUrl: isLiveDom ? location.href : canonicalUrl,
+        spoilerStyle: "bar",
+        ribbonActions,
+      };
+    };
+
+    const liveResult = readFromDoc(document, true);
+    if (liveResult) return liveResult;
+
+    const res = await fetch(`/post-${postId}-1`, { credentials: "include" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const html = await res.text();
+    const parsedDoc = new DOMParser().parseFromString(html, "text/html");
+    return readFromDoc(parsedDoc, false);
+  };
+
   const mount = () => {
     if (!document.body || document.getElementById("codex-word-ui")) return;
 
-    createWordChrome({
+    shareController = createWordChrome({
       home,
       insert: create,
+      onShare: () => openWordShareModal(extractSharePost),
       onToggle: () => {
         manualToggleUntil = performance.now() + 250;
       },
