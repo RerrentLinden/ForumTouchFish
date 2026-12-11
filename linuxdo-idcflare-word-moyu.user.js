@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LINUX DO / IDC Flare Word 摸鱼版
 // @namespace    https://codex.local/userscripts
-// @version      1.2.1
+// @version      1.2.2
 // @description  隐藏头像，并把 LINUX DO / IDC Flare 伪装成 Microsoft Word 文档界面。
 // @author       Codex
 // @match        https://linux.do/*
@@ -2650,15 +2650,439 @@
       font-size: 13px;
       color: var(--ws-muted);
     }
+    .ws-body button {
+      font: inherit;
+      color: inherit;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      margin: 0;
+      text-align: inherit;
+      cursor: default;
+    }
+    .ws-body select {
+      font: inherit;
+      color: var(--ws-ink);
+      background: var(--ws-combo-bg);
+      border: 1px solid var(--ws-line);
+      border-radius: 4px;
+      padding: 2px 6px;
+    }
+    .ws-body figure {
+      margin: 12px 0;
+    }
+    .ws-body figcaption {
+      margin-top: 4px;
+      font-size: 12.5px;
+      color: var(--ws-muted);
+      text-align: center;
+    }
+    .ws-body abbr[title] {
+      text-decoration: underline dotted;
+      text-underline-offset: 2px;
+    }
+    .ws-body sub,
+    .ws-body sup {
+      font-size: 0.78em;
+      line-height: 0;
+    }
+    .ws-body [data-codex-widget-box="1"] {
+      background: var(--ws-quote-bg);
+      color: var(--ws-ink);
+      border-color: var(--ws-line);
+    }
+    .ws-body [data-codex-widget-box="inner"] {
+      background: var(--ws-paper);
+      color: var(--ws-ink);
+      border-color: var(--ws-line);
+    }
+    .ws-body [data-codex-widget-box="border"] {
+      border-color: var(--ws-line);
+    }
+    .ws-body aside.onebox .github-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 14px;
+      margin-top: 8px;
+    }
+    .ws-body aside.onebox .github-info-container,
+    .ws-body aside.onebox .git-blob-info {
+      flex: 1;
+      min-width: 0;
+      font-size: 12.5px;
+      color: var(--ws-muted);
+    }
+    .ws-body aside.onebox .github-info {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+      margin-top: 4px;
+    }
+    .ws-body aside.onebox .github-icon-container svg {
+      width: 28px;
+      height: 28px;
+      color: var(--ws-ink);
+    }
+    .ws-body aside.onebox .branches {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+      font-family: var(--ws-mono-font);
+      font-size: 12px;
+    }
+    .ws-body aside.onebox .branches code {
+      padding: 1px 5px;
+    }
+    .ws-body aside.onebox .diff-add {
+      color: #1a7f37;
+      font-weight: 600;
+    }
+    .ws-body aside.onebox .diff-del {
+      color: #cf222e;
+      font-weight: 600;
+    }
+    .ws-card[data-theme="dark"] .ws-body aside.onebox .diff-add {
+      color: #3fb950;
+    }
+    .ws-card[data-theme="dark"] .ws-body aside.onebox .diff-del {
+      color: #f85149;
+    }
+    .ws-body aside.onebox .onebox-body .aspect-image,
+    .ws-body aside.onebox .onebox-body .aspect-image-full-size {
+      float: right;
+      max-width: 140px;
+      margin: 0 0 8px 12px;
+    }
+    .ws-body aside.onebox .onebox-body .aspect-image img {
+      max-height: 110px;
+      width: auto;
+      margin: 0;
+    }
+    .ws-body aside.onebox::after {
+      content: "";
+      display: table;
+      clear: both;
+    }
+    .ws-body .poll-outer {
+      margin: 14px 0;
+    }
     .ws-body .poll {
       margin: 12px 0;
-      padding: 12px 14px;
+      padding: 14px 16px;
       border: 1px solid var(--ws-line);
       border-radius: 8px;
       background: var(--ws-quote-bg);
+      color: var(--ws-ink);
     }
-    .ws-body .poll-buttons {
+    .ws-body .poll-outer > .poll {
+      margin: 0;
+    }
+    .ws-body .poll-title {
+      margin: 0 0 10px;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--ws-ink);
+    }
+    .ws-body .poll-title p {
+      margin: 0;
+    }
+    .ws-body .poll-buttons,
+    .ws-body .poll-voters,
+    .ws-body .poll-voters-toggle-expand,
+    .ws-body .poll .tab-container > ul.tabs {
       display: none;
+    }
+    .ws-body .poll ul.options,
+    .ws-body .poll ul.results,
+    .ws-body .poll .poll-container > ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .ws-body .poll ul.options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ws-body .poll ul.options li,
+    .ws-body .poll .poll-container > ul > li {
+      margin: 0;
+      padding: 0;
+    }
+    .ws-body .poll ul.options li > button,
+    .ws-body .poll .poll-container > ul > li.ws-poll-opt {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      width: 100%;
+      padding: 8px 11px;
+      border: 1px solid var(--ws-line);
+      border-radius: 6px;
+      background: var(--ws-paper);
+      color: var(--ws-ink);
+      font-size: 13.5px;
+      line-height: 1.5;
+      text-align: left;
+    }
+    .ws-body .poll ul.options li[data-poll-selected="1"] > button,
+    .ws-body .poll ul.options li.chosen > button {
+      border-color: var(--ws-accent);
+      background: var(--ws-accent-soft);
+    }
+    .ws-body .poll ul.options li > button svg.d-icon,
+    .ws-body .poll ul.options li > button svg {
+      flex: none;
+      width: 15px;
+      height: 15px;
+      margin-top: 3px;
+      color: var(--ws-muted);
+      fill: currentColor;
+    }
+    .ws-body .poll ul.options li[data-poll-selected="1"] > button svg,
+    .ws-body .poll ul.options li.chosen > button svg {
+      color: var(--ws-accent);
+    }
+    .ws-body .poll ul.options li .option-text {
+      flex: 1;
+      min-width: 0;
+    }
+    .ws-body .poll ul.options li .option-text p {
+      margin: 0;
+    }
+    .ws-body .poll-outer[data-poll-type="number"] ul.options,
+    .ws-body .poll[data-poll-type="number"] ul.options {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .ws-body .poll-outer[data-poll-type="number"] ul.options li,
+    .ws-body .poll[data-poll-type="number"] ul.options li {
+      flex: 0 0 auto;
+    }
+    .ws-body .poll-outer[data-poll-type="number"] ul.options li > button,
+    .ws-body .poll[data-poll-type="number"] ul.options li > button {
+      width: auto;
+      min-width: 34px;
+      justify-content: center;
+      padding: 6px 10px;
+      font-weight: 600;
+    }
+    .ws-body .poll ul.results {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .ws-body .poll ul.results > li {
+      margin: 0;
+      padding: 0;
+    }
+    .ws-body .poll ul.results .option > p {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin: 0 0 5px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--ws-ink);
+    }
+    .ws-body .poll ul.results .percentage {
+      flex: none;
+      min-width: 38px;
+      font-weight: 700;
+      color: var(--ws-accent);
+      font-variant-numeric: tabular-nums;
+    }
+    .ws-body .poll ul.results .option-text {
+      flex: 1;
+      min-width: 0;
+    }
+    .ws-body .poll ul.results .ws-poll-votes {
+      flex: none;
+      font-size: 12px;
+      color: var(--ws-muted);
+      white-space: nowrap;
+    }
+    .ws-body .poll ul.results .bar-back {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--ws-line);
+      overflow: hidden;
+    }
+    .ws-body .poll ul.results .bar {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--ws-accent);
+      opacity: 0.72;
+    }
+    .ws-body .poll ul.results li.chosen .bar,
+    .ws-body .poll ul.results li[data-poll-selected="1"] .bar,
+    .ws-body .poll ul.results .bar.chosen {
+      opacity: 1;
+    }
+    .ws-body .poll ul.results li.chosen .option-text::after,
+    .ws-body .poll ul.results li[data-poll-selected="1"] .option-text::after {
+      content: " ✓";
+      color: var(--ws-accent);
+      font-weight: 700;
+    }
+    .ws-body .poll .discourse-poll-pie-chart img,
+    .ws-body .poll canvas + img {
+      max-width: 320px;
+      margin: 8px auto;
+      border: 0;
+    }
+    .ws-body .poll .poll-info {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 14px;
+      margin-top: 12px;
+      padding-top: 9px;
+      border-top: 1px dashed var(--ws-line);
+      font-size: 12px;
+      color: var(--ws-muted);
+    }
+    .ws-body .poll .poll-info_counts {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .ws-body .poll .poll-info_counts-count {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+    .ws-body .poll .info-number {
+      font-weight: 700;
+      color: var(--ws-ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .ws-body .poll .poll-info_instructions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 12px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .ws-body .poll .poll-info_instructions li {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin: 0;
+    }
+    .ws-body .poll .poll-info_instructions svg {
+      width: 13px;
+      height: 13px;
+      flex: none;
+    }
+    .ws-body .callout,
+    .ws-body .markdown-alert,
+    .ws-body [data-callout],
+    .ws-body [data-wrap="callout"],
+    .ws-body [data-wrap="info"],
+    .ws-body [data-wrap="note"],
+    .ws-body [data-wrap="tip"],
+    .ws-body [data-wrap="success"],
+    .ws-body [data-wrap="warning"],
+    .ws-body [data-wrap="danger"],
+    .ws-body [data-wrap="caution"],
+    .ws-body [data-wrap="important"] {
+      margin: 12px 0;
+      padding: 11px 14px;
+      border: 1px solid var(--ws-line);
+      border-left: 4px solid var(--ws-accent);
+      border-radius: 6px;
+      background: var(--ws-quote-bg);
+      color: var(--ws-ink);
+    }
+    .ws-body .callout-title,
+    .ws-body .markdown-alert-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+      font-weight: 700;
+      color: var(--ws-ink);
+    }
+    .ws-body [data-callout="tip"],
+    .ws-body [data-callout="success"],
+    .ws-body [data-wrap="tip"],
+    .ws-body [data-wrap="success"],
+    .ws-body .markdown-alert-tip,
+    .ws-body .callout.callout-tip,
+    .ws-body .callout.callout-success {
+      border-left-color: #1a7f37;
+    }
+    .ws-body [data-callout="warning"],
+    .ws-body [data-callout="caution"],
+    .ws-body [data-wrap="warning"],
+    .ws-body [data-wrap="caution"],
+    .ws-body .markdown-alert-warning,
+    .ws-body .markdown-alert-caution,
+    .ws-body .callout.callout-warning {
+      border-left-color: #bf8700;
+    }
+    .ws-body [data-callout="danger"],
+    .ws-body [data-callout="error"],
+    .ws-body [data-wrap="danger"],
+    .ws-body .callout.callout-danger {
+      border-left-color: #cf222e;
+    }
+    .ws-body [data-callout="important"],
+    .ws-body [data-wrap="important"],
+    .ws-body .markdown-alert-important {
+      border-left-color: #8250df;
+    }
+    .ws-card[data-theme="dark"] .ws-body [data-callout="tip"],
+    .ws-card[data-theme="dark"] .ws-body [data-callout="success"],
+    .ws-card[data-theme="dark"] .ws-body [data-wrap="tip"],
+    .ws-card[data-theme="dark"] .ws-body [data-wrap="success"],
+    .ws-card[data-theme="dark"] .ws-body .markdown-alert-tip,
+    .ws-card[data-theme="dark"] .ws-body .callout.callout-tip,
+    .ws-card[data-theme="dark"] .ws-body .callout.callout-success {
+      border-left-color: #3fb950;
+    }
+    .ws-card[data-theme="dark"] .ws-body [data-callout="warning"],
+    .ws-card[data-theme="dark"] .ws-body [data-callout="caution"],
+    .ws-card[data-theme="dark"] .ws-body [data-wrap="warning"],
+    .ws-card[data-theme="dark"] .ws-body [data-wrap="caution"],
+    .ws-card[data-theme="dark"] .ws-body .markdown-alert-warning,
+    .ws-card[data-theme="dark"] .ws-body .markdown-alert-caution,
+    .ws-card[data-theme="dark"] .ws-body .callout.callout-warning {
+      border-left-color: #d29922;
+    }
+    .ws-card[data-theme="dark"] .ws-body [data-callout="danger"],
+    .ws-card[data-theme="dark"] .ws-body [data-callout="error"],
+    .ws-card[data-theme="dark"] .ws-body [data-wrap="danger"],
+    .ws-card[data-theme="dark"] .ws-body .callout.callout-danger {
+      border-left-color: #f85149;
+    }
+    .ws-body sup.footnote-ref a {
+      padding: 0 2px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .ws-body hr.footnotes-sep {
+      margin: 18px 0 10px;
+    }
+    .ws-body section.footnotes {
+      font-size: 12.5px;
+      color: var(--ws-muted);
+    }
+    .ws-body ol.footnotes-list {
+      padding-left: 20px;
+      margin: 6px 0 0;
+    }
+    .ws-body ol.footnotes-list li p {
+      margin: 2px 0;
     }
     .ws-body .chcklst-box {
       display: inline-block;
@@ -2680,9 +3104,169 @@
     .ws-body .chcklst-box.checked::before {
       content: "✓";
     }
+    .ws-body .chcklst-stroked {
+      text-decoration: line-through;
+      color: var(--ws-muted);
+    }
     .ws-body input[type="checkbox"] {
       vertical-align: middle;
       margin-right: 6px;
+    }
+    .ws-body a.mention,
+    .ws-body a.mention-group,
+    .ws-body a.hashtag-cooked {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 0 5px;
+      border-radius: 4px;
+      background: var(--ws-accent-soft);
+      color: var(--ws-accent);
+      text-decoration: none;
+      font-size: 0.94em;
+      font-weight: 600;
+    }
+    .ws-body .discourse-local-date,
+    .ws-body span.discourse-local-date.cooked-date {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--ws-code-bg);
+      border: 1px solid var(--ws-code-border);
+      font-size: 0.92em;
+      color: var(--ws-ink);
+    }
+    .ws-body .discourse-post-event {
+      margin: 12px 0;
+      padding: 12px 14px;
+      border: 1px solid var(--ws-line);
+      border-left: 4px solid var(--ws-accent);
+      border-radius: 8px;
+      background: var(--ws-quote-bg);
+    }
+    .ws-body .discourse-post-event .event-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .ws-body .discourse-post-event .event-date {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 42px;
+      padding: 4px 6px;
+      border: 1px solid var(--ws-line);
+      border-radius: 6px;
+      background: var(--ws-paper);
+      line-height: 1.15;
+    }
+    .ws-body .discourse-post-event .event-date .month {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ws-accent);
+      text-transform: uppercase;
+    }
+    .ws-body .discourse-post-event .event-date .day {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ws-ink);
+    }
+    .ws-body .discourse-post-event .event-info .name {
+      display: block;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ws-ink);
+    }
+    .ws-body .discourse-post-event .event-info .status-and-creators {
+      font-size: 12px;
+      color: var(--ws-muted);
+    }
+    .ws-body .discourse-post-event .event__section {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--ws-ink);
+    }
+    .ws-body .discourse-post-event .event__section svg {
+      width: 14px;
+      height: 14px;
+      margin-top: 3px;
+      flex: none;
+      color: var(--ws-muted);
+    }
+    .ws-body .policy {
+      margin: 12px 0;
+      padding: 12px 14px;
+      border: 1px solid var(--ws-line);
+      border-radius: 8px;
+      background: var(--ws-quote-bg);
+    }
+    .ws-body .policy .policy-footer {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--ws-line);
+      font-size: 12px;
+      color: var(--ws-muted);
+    }
+    .ws-body .chat-transcript {
+      margin: 12px 0;
+      padding: 10px 14px;
+      border: 1px solid var(--ws-line);
+      border-radius: 8px;
+      background: var(--ws-quote-bg);
+    }
+    .ws-body .chat-transcript-meta {
+      margin-bottom: 6px;
+      font-size: 12px;
+      color: var(--ws-muted);
+    }
+    .ws-body .chat-transcript-user {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ws-ink);
+    }
+    .ws-body .chat-transcript-datetime {
+      font-size: 11.5px;
+      font-weight: 400;
+      color: var(--ws-muted);
+    }
+    .ws-body .chat-transcript-messages {
+      margin-top: 2px;
+    }
+    .ws-body .chat-transcript-messages p {
+      margin: 2px 0 4px;
+    }
+    .ws-body .math,
+    .ws-body .katex-display,
+    .ws-body mjx-container[display="true"] {
+      display: block;
+      margin: 12px 0;
+      text-align: center;
+      overflow: visible;
+    }
+    .ws-body .mermaid,
+    .ws-body .graphviz-container,
+    .ws-body .d-mermaid {
+      margin: 12px 0;
+      text-align: center;
+    }
+    .ws-body .mermaid svg,
+    .ws-body .graphviz-container svg,
+    .ws-body .d-mermaid svg {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      margin: 0 auto;
     }
     .ws-img-fallback,
     .ws-embed-placeholder {
@@ -3007,6 +3591,21 @@
     ".d-image-grid-toolbar",
     ".cooked-selection-barrier",
     ".widget-button",
+    ".poll-buttons",
+    ".poll-buttons-dropdown",
+    ".poll-voters",
+    ".poll-voters-toggle-expand",
+    ".poll .tab-container > ul.tabs",
+    ".policy .users",
+    ".policy-footer .toggle",
+    ".discourse-post-event .event-actions",
+    ".chat-transcript-user-avatar",
+    ".d-table-wrapper__expand-btn",
+    ".expand-post",
+    ".footnote-backref",
+    "mjx-assistive-mml",
+    ".sr-only",
+    ".visually-hidden",
   ].join(", ");
 
   const isPlaceholderImgSrc = (src) => {
@@ -3372,6 +3971,393 @@
     return box;
   };
 
+  const KNOWN_STYLED_WIDGET_SELECTOR = [
+    "aside.onebox",
+    ".poll-outer",
+    ".poll",
+    ".poll-container",
+    ".poll-info",
+    ".callout",
+    ".markdown-alert",
+    "[data-callout]",
+    "[data-wrap='callout']",
+    "[data-wrap='info']",
+    "[data-wrap='note']",
+    "[data-wrap='tip']",
+    "[data-wrap='success']",
+    "[data-wrap='warning']",
+    "[data-wrap='danger']",
+    "[data-wrap='caution']",
+    "[data-wrap='important']",
+    ".discourse-post-event",
+    ".policy",
+    ".chat-transcript",
+    ".footnotes",
+    ".katex",
+    ".katex-display",
+    ".mermaid",
+    ".graphviz-container",
+    ".d-mermaid",
+    ".lightbox-wrapper",
+    ".d-image-grid",
+    ".md-table",
+    ".quote",
+    ".spoiler",
+    ".spoiled",
+    ".details",
+    ".video-placeholder-container",
+    ".lazy-video-container",
+  ].join(", ");
+
+  const NEUTRAL_COLOR_RE = /rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*[,/]\s*([0-9.]+))?\s*\)/i;
+  const isNeutralOrTransparentColor = (val) => {
+    if (!val || val === "transparent") return true;
+    const m = val.match(NEUTRAL_COLOR_RE);
+    if (!m) return false;
+    const alpha = m[4] === undefined ? 1 : Number(m[4]);
+    if (alpha <= 0.02) return true;
+    const max = Math.max(Number(m[1]), Number(m[2]), Number(m[3]));
+    const min = Math.min(Number(m[1]), Number(m[2]), Number(m[3]));
+    return max - min <= 24;
+  };
+
+  const SVG_FRAGMENT_URL_RE = /url\(["']?[^)"']*(#[^)"']+)["']?\)/i;
+  const normSvgMarkerUrl = (csVal, attrVal) => {
+    const m = csVal && csVal.match(SVG_FRAGMENT_URL_RE);
+    if (m) return `url("${m[1]}")`;
+    const ma = attrVal && attrVal.match(SVG_FRAGMENT_URL_RE);
+    return ma ? `url("${ma[1]}")` : "";
+  };
+
+  const SVG_SKIP_TAGS = new Set(["style", "script", "title", "desc"]);
+  const SVG_CONTAINER_TAGS = new Set(["svg", "g", "defs", "marker", "pattern", "symbol", "clippath", "mask"]);
+
+  const freezeSvgDiagramStyles = (origSvg, cloneSvg, budget, baseInkColor) => {
+    if (!origSvg || !cloneSvg || budget.left <= 0) return;
+    const isMath = Boolean(origSvg.closest?.("mjx-container"));
+    try {
+      const svgCs = getComputedStyle(origSvg);
+      if (isMath && svgCs.verticalAlign && svgCs.verticalAlign !== "baseline") {
+        cloneSvg.style.verticalAlign = svgCs.verticalAlign;
+      }
+      if (!isMath && !cloneSvg.getAttribute("viewBox")) {
+        const wAttr = Number.parseFloat(cloneSvg.getAttribute("width") || "0");
+        const hAttr = Number.parseFloat(cloneSvg.getAttribute("height") || "0");
+        const rect = origSvg.getBoundingClientRect();
+        const vbW = wAttr > 0 ? wAttr : Math.round(rect.width);
+        const vbH = hAttr > 0 ? hAttr : Math.round(rect.height);
+        if (vbW > 0 && vbH > 0) {
+          cloneSvg.setAttribute("viewBox", `0 0 ${vbW} ${vbH}`);
+        }
+      }
+    } catch {}
+
+    const qOrig = [origSvg];
+    const qClone = [cloneSvg];
+    const qForeign = [false];
+    let idx = 0;
+    while (idx < qOrig.length && budget.left > 0) {
+      const o = qOrig[idx];
+      const c = qClone[idx];
+      const inForeign = qForeign[idx];
+      idx += 1;
+      if (!o || !c) continue;
+
+      const lTag = o.tagName ? o.tagName.toLowerCase() : "";
+      if (SVG_SKIP_TAGS.has(lTag)) continue;
+
+      if (o !== origSvg) {
+        budget.left -= 1;
+        try {
+          const cs = getComputedStyle(o);
+          if (inForeign) {
+            if (cs.display === "flex" || cs.display === "inline-flex" || cs.display === "grid") {
+              c.style.display = cs.display;
+              if (cs.flexDirection && cs.flexDirection !== "row") c.style.flexDirection = cs.flexDirection;
+              if (cs.alignItems && cs.alignItems !== "normal") c.style.alignItems = cs.alignItems;
+              if (cs.justifyContent && cs.justifyContent !== "normal") c.style.justifyContent = cs.justifyContent;
+              if (cs.gap && cs.gap !== "normal") c.style.gap = cs.gap;
+            }
+            if (cs.textAlign && cs.textAlign !== "start") c.style.textAlign = cs.textAlign;
+            if (cs.fontSize) c.style.fontSize = cs.fontSize;
+            if (cs.fontWeight && cs.fontWeight !== "400") c.style.fontWeight = cs.fontWeight;
+            if (cs.fontFamily) c.style.fontFamily = cs.fontFamily;
+            if (cs.lineHeight && cs.lineHeight !== "normal") c.style.lineHeight = cs.lineHeight;
+            if (!isMath && cs.color) c.style.color = cs.color;
+            if (!isNeutralOrTransparentColor(cs.backgroundColor)) {
+              c.style.backgroundColor = cs.backgroundColor;
+            }
+          } else if (!SVG_CONTAINER_TAGS.has(lTag) || lTag === "g") {
+            const rawFillAttr = o.getAttribute("fill");
+            if (isMath && (rawFillAttr === "currentColor" || (!rawFillAttr && cs.fill === baseInkColor))) {
+              if (rawFillAttr === "currentColor" || cs.fill === baseInkColor) c.style.fill = "currentColor";
+            } else if (cs.fill && cs.fill !== "rgb(0, 0, 0)") {
+              c.style.fill = cs.fill;
+            } else if (cs.fill === "rgb(0, 0, 0)" && (lTag === "path" || lTag === "polygon" || lTag === "text")) {
+              c.style.fill = isMath && baseInkColor === "rgb(0, 0, 0)" ? "currentColor" : cs.fill;
+            }
+            if (cs.stroke && cs.stroke !== "none") {
+              c.style.stroke = isMath && cs.stroke === baseInkColor ? "currentColor" : cs.stroke;
+              if (cs.strokeWidth && cs.strokeWidth !== "1px") c.style.strokeWidth = cs.strokeWidth;
+              if (cs.strokeDasharray && cs.strokeDasharray !== "none") c.style.strokeDasharray = cs.strokeDasharray;
+              if (cs.strokeLinecap && cs.strokeLinecap !== "butt") c.style.strokeLinecap = cs.strokeLinecap;
+              if (cs.strokeLinejoin && cs.strokeLinejoin !== "miter") c.style.strokeLinejoin = cs.strokeLinejoin;
+            }
+            if (cs.opacity && cs.opacity !== "1") c.style.opacity = cs.opacity;
+            if (cs.fillOpacity && cs.fillOpacity !== "1") c.style.fillOpacity = cs.fillOpacity;
+            if (cs.strokeOpacity && cs.strokeOpacity !== "1") c.style.strokeOpacity = cs.strokeOpacity;
+            const markerEndUrl = normSvgMarkerUrl(cs.markerEnd, o.getAttribute("marker-end"));
+            if (markerEndUrl) c.style.markerEnd = markerEndUrl;
+            const markerStartUrl = normSvgMarkerUrl(cs.markerStart, o.getAttribute("marker-start"));
+            if (markerStartUrl) c.style.markerStart = markerStartUrl;
+            if (lTag === "rect") {
+              if (cs.rx && cs.rx !== "auto" && cs.rx !== "0px") c.style.rx = cs.rx;
+              if (cs.ry && cs.ry !== "auto" && cs.ry !== "0px") c.style.ry = cs.ry;
+            }
+            if (lTag === "text" || lTag === "tspan") {
+              if (cs.fontSize) c.style.fontSize = cs.fontSize;
+              if (cs.fontWeight && cs.fontWeight !== "400") c.style.fontWeight = cs.fontWeight;
+              if (cs.fontStyle && cs.fontStyle !== "normal") c.style.fontStyle = cs.fontStyle;
+              if (cs.fontFamily) c.style.fontFamily = cs.fontFamily;
+              if (cs.textAnchor && cs.textAnchor !== "start") c.style.textAnchor = cs.textAnchor;
+              if (cs.dominantBaseline && cs.dominantBaseline !== "auto") {
+                c.style.dominantBaseline = cs.dominantBaseline;
+              }
+            }
+          }
+        } catch {}
+      }
+
+      const nextForeign = inForeign || lTag === "foreignobject";
+      const oKids = o.children;
+      const cKids = c.children;
+      const kLen = oKids ? Math.min(oKids.length, cKids ? cKids.length : 0) : 0;
+      for (let k = 0; k < kLen; k += 1) {
+        qOrig.push(oKids[k]);
+        qClone.push(cKids[k]);
+        qForeign.push(nextForeign);
+      }
+    }
+  };
+
+  const freezeKatexLayout = (origKatex, cloneKatex, budget, baseInkColor) => {
+    if (!origKatex || !cloneKatex || budget.left <= 0) return;
+    const origHtml = origKatex.querySelector(".katex-html");
+    const cloneHtml = cloneKatex.querySelector(".katex-html");
+    if (origHtml && cloneHtml) {
+      cloneKatex.querySelector(".katex-mathml")?.remove();
+    }
+    const startO = origHtml || origKatex;
+    const startC = cloneHtml || cloneKatex;
+
+    const qO = [startO];
+    const qC = [startC];
+    let idx = 0;
+    while (idx < qO.length && budget.left > 0) {
+      const o = qO[idx];
+      const c = qC[idx];
+      idx += 1;
+      if (!o || !c) continue;
+      if ((o.tagName || "").toLowerCase() === "svg") {
+        freezeSvgDiagramStyles(o, c, budget, baseInkColor);
+        continue;
+      }
+      budget.left -= 1;
+      try {
+        const cs = getComputedStyle(o);
+        if (cs.display && cs.display !== "inline") c.style.display = cs.display;
+        if (cs.position && cs.position !== "static") {
+          c.style.position = cs.position;
+          if (cs.top !== "auto") c.style.top = cs.top;
+          if (cs.left !== "auto") c.style.left = cs.left;
+          if (cs.right !== "auto") c.style.right = cs.right;
+          if (cs.bottom !== "auto") c.style.bottom = cs.bottom;
+        }
+        if (cs.verticalAlign && cs.verticalAlign !== "baseline") c.style.verticalAlign = cs.verticalAlign;
+        if (cs.marginTop !== "0px") c.style.marginTop = cs.marginTop;
+        if (cs.marginRight !== "0px") c.style.marginRight = cs.marginRight;
+        if (cs.marginBottom !== "0px") c.style.marginBottom = cs.marginBottom;
+        if (cs.marginLeft !== "0px") c.style.marginLeft = cs.marginLeft;
+        if (cs.borderBottomWidth !== "0px" && cs.borderBottomStyle !== "none") {
+          c.style.borderBottomWidth = cs.borderBottomWidth;
+          c.style.borderBottomStyle = cs.borderBottomStyle;
+          c.style.borderBottomColor =
+            cs.borderBottomColor === baseInkColor ||
+            cs.borderBottomColor === cs.color ||
+            isNeutralOrTransparentColor(cs.borderBottomColor)
+              ? "currentColor"
+              : cs.borderBottomColor;
+        }
+        if (cs.borderTopWidth !== "0px" && cs.borderTopStyle !== "none") {
+          c.style.borderTopWidth = cs.borderTopWidth;
+          c.style.borderTopStyle = cs.borderTopStyle;
+          c.style.borderTopColor =
+            cs.borderTopColor === baseInkColor ||
+            cs.borderTopColor === cs.color ||
+            isNeutralOrTransparentColor(cs.borderTopColor)
+              ? "currentColor"
+              : cs.borderTopColor;
+        }
+        if (o.classList?.contains("strut") || o.classList?.contains("mspace") || o.classList?.contains("frac-line")) {
+          if (cs.width !== "auto" && cs.width !== "0px") c.style.width = cs.width;
+          if (cs.height !== "auto" && cs.height !== "0px") c.style.height = cs.height;
+        }
+        if (cs.minWidth && cs.minWidth !== "0px" && cs.minWidth !== "auto") c.style.minWidth = cs.minWidth;
+        if (cs.textAlign && cs.textAlign !== "start") c.style.textAlign = cs.textAlign;
+        if (cs.fontStyle && cs.fontStyle !== "normal") c.style.fontStyle = cs.fontStyle;
+        if (cs.fontSize) c.style.fontSize = cs.fontSize;
+        if (cs.fontFamily && cs.fontFamily.includes("KaTeX")) c.style.fontFamily = cs.fontFamily;
+      } catch {}
+
+      const oKids = o.children;
+      const cKids = c.children;
+      const kLen = oKids ? Math.min(oKids.length, cKids ? cKids.length : 0) : 0;
+      for (let k = 0; k < kLen; k += 1) {
+        qO.push(oKids[k]);
+        qC.push(cKids[k]);
+      }
+    }
+  };
+
+  const applyFrozenContainerBox = (orig, clone, cs, isRoot) => {
+    const disp = cs.display;
+    const isLayout = disp === "flex" || disp === "inline-flex" || disp === "grid" || disp === "inline-grid";
+    const isFlexChild =
+      cs.flexGrow !== "0" || cs.flexShrink !== "1" || (cs.flexBasis && cs.flexBasis !== "auto");
+    const hasBorder =
+      Number.parseFloat(cs.borderTopWidth) > 0 ||
+      Number.parseFloat(cs.borderRightWidth) > 0 ||
+      Number.parseFloat(cs.borderBottomWidth) > 0 ||
+      Number.parseFloat(cs.borderLeftWidth) > 0;
+    const bgAlpha = cs.backgroundColor?.match(NEUTRAL_COLOR_RE)?.[4];
+    const hasVisibleBg =
+      Boolean(cs.backgroundColor) &&
+      cs.backgroundColor !== "rgba(0, 0, 0, 0)" &&
+      cs.backgroundColor !== "transparent" &&
+      (bgAlpha === undefined || Number(bgAlpha) > 0.02);
+    const hasRadius = Number.parseFloat(cs.borderRadius) > 0;
+    if (!isLayout && !isFlexChild && !hasBorder && !hasVisibleBg && !hasRadius) return false;
+
+    clone.dataset.codexFrozen = "1";
+    if (isFlexChild && cs.flex) clone.style.flex = cs.flex;
+    if (isLayout) {
+      clone.style.display = disp;
+      if (disp.includes("flex")) {
+        if (cs.flexDirection !== "row") clone.style.flexDirection = cs.flexDirection;
+        if (cs.flexWrap !== "nowrap") clone.style.flexWrap = cs.flexWrap;
+        if (cs.justifyContent !== "normal") clone.style.justifyContent = cs.justifyContent;
+        if (cs.alignItems !== "normal") clone.style.alignItems = cs.alignItems;
+      } else {
+        if (cs.gridTemplateColumns && cs.gridTemplateColumns !== "none") {
+          clone.style.gridTemplateColumns = cs.gridTemplateColumns;
+        }
+        if (cs.alignItems !== "normal") clone.style.alignItems = cs.alignItems;
+      }
+      if (cs.gap && cs.gap !== "normal" && cs.gap !== "0px") clone.style.gap = cs.gap;
+    }
+
+    if (hasBorder || hasVisibleBg || hasRadius) {
+      if (hasVisibleBg && isNeutralOrTransparentColor(cs.backgroundColor)) {
+        clone.dataset.codexWidgetBox = isRoot ? "1" : "inner";
+      } else if (!hasVisibleBg && hasBorder) {
+        clone.dataset.codexWidgetBox = "border";
+      } else if (hasVisibleBg) {
+        clone.style.backgroundColor = cs.backgroundColor;
+        if (cs.color) clone.style.color = cs.color;
+        if (cs.fontSize) clone.style.fontSize = cs.fontSize;
+        if (cs.fontWeight && cs.fontWeight !== "400") clone.style.fontWeight = cs.fontWeight;
+        if (cs.lineHeight && cs.lineHeight !== "normal") clone.style.lineHeight = cs.lineHeight;
+      }
+      if (hasRadius) clone.style.borderRadius = cs.borderRadius;
+      if (hasBorder) {
+        ["Top", "Right", "Bottom", "Left"].forEach((side) => {
+          const w = cs[`border${side}Width`];
+          const s = cs[`border${side}Style`];
+          const col = cs[`border${side}Color`];
+          if (Number.parseFloat(w) > 0 && s && s !== "none") {
+            clone.style[`border${side}Width`] = w;
+            clone.style[`border${side}Style`] = s;
+            if (!isNeutralOrTransparentColor(col)) clone.style[`border${side}Color`] = col;
+          }
+        });
+      }
+      if (isRoot) {
+        if (cs.marginTop !== "0px") clone.style.marginTop = cs.marginTop;
+        if (cs.marginBottom !== "0px") clone.style.marginBottom = cs.marginBottom;
+      }
+      ["Top", "Right", "Bottom", "Left"].forEach((side) => {
+        const p = cs[`padding${side}`];
+        if (p && p !== "0px") clone.style[`padding${side}`] = p;
+      });
+    }
+    return true;
+  };
+
+  const freezeUnknownWidget = (origRoot, cloneRoot, budget) => {
+    if (!origRoot || !cloneRoot || budget.left <= 0) return;
+    let rootCs;
+    try {
+      rootCs = getComputedStyle(origRoot);
+    } catch {
+      return;
+    }
+    if (!applyFrozenContainerBox(origRoot, cloneRoot, rootCs, true)) return;
+    budget.left -= 1;
+
+    const qO = [];
+    const qC = [];
+    const qD = [];
+    const oKids = origRoot.children;
+    const cKids = cloneRoot.children;
+    const initLen = oKids ? Math.min(oKids.length, cKids ? cKids.length : 0) : 0;
+    for (let i = 0; i < initLen; i += 1) {
+      qO.push(oKids[i]);
+      qC.push(cKids[i]);
+      qD.push(1);
+    }
+
+    let localCap = Math.min(24, budget.left);
+    let idx = 0;
+    while (idx < qO.length && localCap > 0 && budget.left > 0) {
+      const o = qO[idx];
+      const c = qC[idx];
+      const d = qD[idx];
+      idx += 1;
+      if (!o || !c || c.dataset?.codexFrozen || o.matches?.(NOISE_SELECTOR)) continue;
+      const t = o.tagName;
+      if (
+        !t ||
+        t === "IMG" ||
+        t === "VIDEO" ||
+        t === "CANVAS" ||
+        t === "PRE" ||
+        t === "TABLE" ||
+        t.toLowerCase() === "svg" ||
+        o.matches?.(KNOWN_STYLED_WIDGET_SELECTOR)
+      ) {
+        continue;
+      }
+      try {
+        const cs = getComputedStyle(o);
+        if (applyFrozenContainerBox(o, c, cs, false)) {
+          localCap -= 1;
+          budget.left -= 1;
+        }
+      } catch {}
+
+      if (d < 3 && localCap > 0 && budget.left > 0) {
+        const subO = o.children;
+        const subC = c.children;
+        const sLen = subO ? Math.min(subO.length, subC ? subC.length : 0) : 0;
+        for (let k = 0; k < sLen; k += 1) {
+          qO.push(subO[k]);
+          qC.push(subC[k]);
+          qD.push(d + 1);
+        }
+      }
+    }
+  };
+
   const prepareShareContent = (sourceEl, { isLiveDom = false, baseUrl = location.href } = {}) => {
     const wrapper = document.createElement("div");
     if (!sourceEl) return wrapper;
@@ -3381,6 +4367,18 @@
     const cloneWalk = [cloned];
     const inPreWalk = [sourceEl.tagName === "PRE"];
     const spoilerRoots = [];
+    const freezeBudget = { left: 600 };
+    let cachedInkColor = null;
+    const getBaseInk = () => {
+      if (cachedInkColor === null) {
+        try {
+          cachedInkColor = getComputedStyle(sourceEl).color || "";
+        } catch {
+          cachedInkColor = "";
+        }
+      }
+      return cachedInkColor;
+    };
     let walkIdx = 0;
 
     while (walkIdx < origWalk.length) {
@@ -3390,7 +4388,21 @@
       walkIdx += 1;
       if (!orig || !clone) continue;
 
+      if (orig !== sourceEl && orig.matches?.(NOISE_SELECTOR)) {
+        clone.remove();
+        continue;
+      }
+      if (
+        orig !== sourceEl &&
+        orig.classList?.contains("katex-mathml") &&
+        orig.parentElement?.querySelector?.(".katex-html")
+      ) {
+        clone.remove();
+        continue;
+      }
+
       const tag = orig.tagName;
+      const lowerTag = tag ? tag.toLowerCase() : "";
       if (tag === "IMG") {
         const bestUrl = resolveImgBestUrl(orig, baseUrl);
         if (bestUrl) {
@@ -3467,18 +4479,81 @@
           continue;
         } catch {}
       } else if (
-        orig !== sourceEl &&
-        tag !== "DETAILS" &&
-        tag !== "SUMMARY" &&
-        (orig.matches?.(SPOILER_SELECTOR) ||
-          (orig.style?.filter && BLUR_FILTER_RE.test(orig.style.filter)) ||
-          (isLiveDom &&
-            !inPre &&
-            !SKIP_SPOILER_TAGS.has(tag) &&
-            (orig.className || orig.hasAttribute("style")) &&
-            isComputedSpoiler(orig)))
+        orig.classList?.contains("video-placeholder-container") &&
+        orig.dataset?.videoSrc &&
+        !orig.querySelector("video")
       ) {
-        spoilerRoots.push(clone);
+        let videoUrl = orig.dataset.videoSrc;
+        let posterUrl = orig.dataset.thumbnailSrc || "";
+        try {
+          videoUrl = new URL(videoUrl, baseUrl || location.href).href;
+        } catch {}
+        if (posterUrl) {
+          try {
+            posterUrl = new URL(posterUrl, baseUrl || location.href).href;
+          } catch {}
+        }
+        const rect = isLiveDom ? orig.getBoundingClientRect() : null;
+        const dispW = Math.round(rect?.width || 0);
+        const dispH = Math.round(rect?.height || 0);
+        const pending = document.createElement("div");
+        pending.className = "ws-video-pending";
+        pending.textContent = "▶ 视频内容（正在提取首帧...）";
+        pending.dataset.codexVideoSrcs = JSON.stringify([videoUrl]);
+        pending.dataset.codexVideoSticker = "0";
+        if (dispW > 0) pending.dataset.codexVideoW = String(dispW);
+        if (dispH > 0) pending.dataset.codexVideoH = String(dispH);
+        if (posterUrl) pending.dataset.codexVideoPoster = posterUrl;
+        clone.replaceWith(pending);
+        continue;
+      } else {
+        if (
+          orig !== sourceEl &&
+          tag !== "DETAILS" &&
+          tag !== "SUMMARY" &&
+          (orig.matches?.(SPOILER_SELECTOR) ||
+            (orig.style?.filter && BLUR_FILTER_RE.test(orig.style.filter)) ||
+            (isLiveDom &&
+              !inPre &&
+              !SKIP_SPOILER_TAGS.has(tag) &&
+              (orig.className || orig.hasAttribute("style")) &&
+              isComputedSpoiler(orig)))
+        ) {
+          spoilerRoots.push(clone);
+        }
+
+        if (isLiveDom && freezeBudget.left > 0) {
+          if (lowerTag === "svg") {
+            const isDiagramSvg = Boolean(orig.matches?.("mjx-container svg, .mermaid svg, .graphviz-container svg, .d-mermaid svg"));
+            let shouldFreezeSvg = isDiagramSvg;
+            if (
+              !shouldFreezeSvg &&
+              !orig.classList?.contains("d-icon") &&
+              !orig.classList?.contains("svg-icon") &&
+              orig.children.length > 0 &&
+              !orig.closest?.("button, aside.onebox, .poll, .poll-info, .discourse-post-event, .policy, .chat-transcript")
+            ) {
+              const sRect = orig.getBoundingClientRect();
+              if (sRect.width >= 64 || sRect.height >= 48) shouldFreezeSvg = true;
+            }
+            if (shouldFreezeSvg) {
+              freezeSvgDiagramStyles(orig, clone, freezeBudget, getBaseInk());
+              continue;
+            }
+          } else if (orig.classList?.contains("katex")) {
+            freezeKatexLayout(orig, clone, freezeBudget, getBaseInk());
+            continue;
+          } else if (
+            !inPre &&
+            orig !== sourceEl &&
+            (tag === "DIV" || tag === "SECTION" || tag === "ASIDE" || tag === "ARTICLE") &&
+            !clone.dataset?.codexFrozen &&
+            !orig.closest?.(KNOWN_STYLED_WIDGET_SELECTOR) &&
+            (orig.hasAttribute("data-wrap") || orig.classList.length > 0 || orig.hasAttribute("style"))
+          ) {
+            freezeUnknownWidget(orig, clone, freezeBudget);
+          }
+        }
       }
 
       const nextInPre = inPre || tag === "PRE";
@@ -3530,12 +4605,15 @@
     // 媒体与嵌入降级处理
     wrapper.querySelectorAll(".lazy-video-container").forEach((box) => {
       const thumb = box.querySelector("img");
-      if (thumb?.dataset.codexImgSrc) {
-        const card = document.createElement("div");
-        card.appendChild(thumb);
-        const note = createPlaceholderCard("▶ 视频内容（已保留封面预览）");
-        card.appendChild(note);
-        box.replaceWith(card);
+      const rawDataSrc = thumb?.getAttribute("src");
+      if (thumb?.dataset.codexImgSrc || rawDataSrc?.startsWith("data:")) {
+        box.replaceWith(
+          buildVideoRenderNode({
+            dataUrl: thumb.dataset.codexImgSrc ? undefined : rawDataSrc,
+            posterUrl: thumb.dataset.codexImgSrc || "",
+            isSticker: false,
+          }),
+        );
       } else {
         box.replaceWith(createPlaceholderCard("▶ 嵌入式视频（导出长图已转为占位卡）"));
       }
@@ -4702,7 +5780,10 @@
     .topic-list-header .posters,
     .topic-map__users-list,
     #user-card .user-card-avatar,
-    .user-main .user-profile-avatar {
+    .user-main .user-profile-avatar,
+    .poll-voters,
+    .policy .users,
+    .chat-transcript-user-avatar {
       display: none !important;
     }
 
@@ -5049,6 +6130,182 @@
     );
   };
 
+  const POLL_SVG_RADIO =
+    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6"/></svg>';
+  const POLL_SVG_RADIO_ON =
+    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="3" fill="currentColor" stroke="none"/></svg>';
+  const POLL_SVG_CHECK =
+    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="2.5"/></svg>';
+  const POLL_SVG_CHECK_ON =
+    '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="2.5"/><path d="M4.5 8.2L7 10.7L11.8 5.5" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  const hydrateDiscoursePolls = (rootEl, polls, pollsVotes) => {
+    if (!rootEl || !Array.isArray(polls) || !polls.length) return;
+    const doc = rootEl.ownerDocument || document;
+    const pollEls = [...rootEl.querySelectorAll(".poll")];
+    if (!pollEls.length) return;
+
+    let parser = null;
+    const appendParsedHtml = (target, html) => {
+      if (!html) return;
+      if (!parser) parser = new DOMParser();
+      const body = parser.parseFromString(String(html), "text/html").body;
+      [...body.childNodes].forEach((node) => target.appendChild(doc.importNode(node, true)));
+    };
+
+    pollEls.forEach((pollEl, index) => {
+      const outer = pollEl.closest(".poll-outer");
+      const pollName = pollEl.dataset?.pollName || outer?.dataset?.pollName || "poll";
+      const poll = polls.find((p) => p?.name === pollName) || polls[index];
+      if (!poll || !Array.isArray(poll.options)) return;
+
+      const pollType = poll.type || pollEl.dataset?.pollType || outer?.dataset?.pollType || "regular";
+      if (outer) outer.dataset.pollType = pollType;
+      pollEl.dataset.pollType = pollType;
+
+      const selectedSet = new Set(Array.isArray(pollsVotes?.[poll.name]) ? pollsVotes[poll.name].map(String) : []);
+      const hasVotes = poll.options.some((o) => typeof o?.votes === "number");
+      const sumVotes = poll.options.reduce((acc, o) => acc + (Number(o?.votes) || 0), 0);
+      const totalVoters = typeof poll.voters === "number" ? poll.voters : hasVotes ? sumVotes : 0;
+      const pctBase = totalVoters > 0 ? totalVoters : sumVotes;
+
+      let container = pollEl.querySelector(".poll-container");
+      if (!container) {
+        container = doc.createElement("div");
+        container.className = "poll-container";
+        pollEl.prepend(container);
+      }
+
+      if (poll.title && !pollEl.querySelector(".poll-title")) {
+        const titleEl = doc.createElement("div");
+        titleEl.className = "poll-title";
+        appendParsedHtml(titleEl, poll.title);
+        pollEl.prepend(titleEl);
+      }
+
+      container.innerHTML = "";
+      const showResults = hasVotes && (totalVoters > 0 || poll.results === "always" || selectedSet.size > 0);
+      if (showResults) {
+        const resultsUl = doc.createElement("ul");
+        resultsUl.className = "results";
+        poll.options.forEach((opt) => {
+          const votes = Number(opt.votes) || 0;
+          const pct = pctBase > 0 ? Math.round((votes * 100) / pctBase) : 0;
+          const barW = pctBase > 0 ? Math.min(100, Math.round((votes * 1000) / pctBase) / 10) : 0;
+          const li = doc.createElement("li");
+          if (opt.id != null) li.dataset.pollOptionId = String(opt.id);
+          if (selectedSet.has(String(opt.id))) {
+            li.classList.add("chosen");
+            li.dataset.pollSelected = "1";
+          }
+
+          const optBox = doc.createElement("div");
+          optBox.className = "option";
+          const p = doc.createElement("p");
+          const pctSpan = doc.createElement("span");
+          pctSpan.className = "percentage";
+          pctSpan.textContent = `${pct}%`;
+          const textSpan = doc.createElement("span");
+          textSpan.className = "option-text";
+          if (opt.html != null) appendParsedHtml(textSpan, opt.html);
+          const votesSpan = doc.createElement("span");
+          votesSpan.className = "ws-poll-votes";
+          votesSpan.textContent = `${votes} 票`;
+          p.append(pctSpan, textSpan, votesSpan);
+
+          const barBack = doc.createElement("div");
+          barBack.className = "bar-back";
+          const bar = doc.createElement("div");
+          bar.className = "bar";
+          bar.style.width = `${barW}%`;
+          barBack.appendChild(bar);
+
+          optBox.append(p, barBack);
+          li.appendChild(optBox);
+          resultsUl.appendChild(li);
+        });
+        container.appendChild(resultsUl);
+      } else {
+        const optsUl = doc.createElement("ul");
+        optsUl.className = "options";
+        const isMulti = pollType === "multiple";
+        poll.options.forEach((opt) => {
+          const isChosen = selectedSet.has(String(opt.id));
+          const li = doc.createElement("li");
+          if (opt.id != null) li.dataset.pollOptionId = String(opt.id);
+          if (isChosen) {
+            li.classList.add("chosen");
+            li.dataset.pollSelected = "1";
+          }
+          const btn = doc.createElement("button");
+          if (pollType !== "number") {
+            const iconWrap = doc.createElement("span");
+            iconWrap.innerHTML = isMulti
+              ? isChosen
+                ? POLL_SVG_CHECK_ON
+                : POLL_SVG_CHECK
+              : isChosen
+                ? POLL_SVG_RADIO_ON
+                : POLL_SVG_RADIO;
+            if (iconWrap.firstChild) btn.appendChild(iconWrap.firstChild);
+          }
+          const textSpan = doc.createElement("span");
+          textSpan.className = "option-text";
+          if (opt.html != null) appendParsedHtml(textSpan, opt.html);
+          btn.appendChild(textSpan);
+          li.appendChild(btn);
+          optsUl.appendChild(li);
+        });
+        container.appendChild(optsUl);
+      }
+
+      let infoEl = pollEl.querySelector(".poll-info");
+      if (!infoEl) {
+        infoEl = doc.createElement("div");
+        infoEl.className = "poll-info";
+        pollEl.appendChild(infoEl);
+      } else {
+        infoEl.innerHTML = "";
+      }
+
+      const countsEl = doc.createElement("div");
+      countsEl.className = "poll-info_counts";
+      const countItem = doc.createElement("div");
+      countItem.className = "poll-info_counts-count";
+      const numSpan = doc.createElement("span");
+      numSpan.className = "info-number";
+      numSpan.textContent = String(totalVoters);
+      const labelSpan = doc.createElement("span");
+      labelSpan.className = "info-label";
+      labelSpan.textContent = "投票人";
+      countItem.append(numSpan, labelSpan);
+      countsEl.appendChild(countItem);
+      infoEl.appendChild(countsEl);
+
+      const instrUl = doc.createElement("ul");
+      instrUl.className = "poll-info_instructions";
+      if (poll.status === "closed") {
+        const li = doc.createElement("li");
+        li.textContent = "投票已关闭。";
+        instrUl.appendChild(li);
+      }
+      if (poll.public) {
+        const li = doc.createElement("li");
+        li.className = "is-public";
+        const span = doc.createElement("span");
+        span.innerHTML = "投票为<strong>公开</strong>。";
+        li.appendChild(span);
+        instrUl.appendChild(li);
+      }
+      if (!showResults && poll.results === "on_vote") {
+        const li = doc.createElement("li");
+        li.textContent = "投票后可见结果。";
+        instrUl.appendChild(li);
+      }
+      if (instrUl.children.length) infoEl.appendChild(instrUl);
+    });
+  };
+
   const extractSharePost = async () => {
     if (!isTopicPage()) return null;
     const siteName = location.hostname.includes("idcflare") ? "IDC Flare" : "LINUX DO";
@@ -5125,6 +6382,7 @@
     const firstPost = data?.post_stream?.posts?.[0];
     if (!firstPost?.cooked) return null;
     const parsedBody = new DOMParser().parseFromString(firstPost.cooked, "text/html").body;
+    hydrateDiscoursePolls(parsedBody, firstPost.polls, firstPost.polls_votes);
     const fullName = firstPost.name?.trim();
     const username = firstPost.username?.trim();
     const author =
